@@ -52,12 +52,12 @@ export default function ProductDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-carbon-ink/80 p-3 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-carbon-ink/80 p-0 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={`Detail ${frame.name}`}
     >
-      <div className="relative max-h-[92vh] w-full max-w-[1060px] overflow-y-auto rounded-[3px] border border-carbon-ink bg-pure-white">
+      <div className="relative h-[100dvh] w-full max-w-[1060px] overflow-y-auto rounded-none border-carbon-ink bg-pure-white sm:h-auto sm:max-h-[92vh] sm:rounded-[3px] sm:border">
         {/* Top Bar */}
         <div className="sticky top-0 z-20 flex items-center justify-between border-b border-silver-mist bg-pure-white px-6 py-4">
           <div className="flex items-center gap-3">
@@ -117,10 +117,10 @@ export default function ProductDetailModal({
                 frame={frame}
                 variant={activeVariant}
                 lensType={lensType}
-                heightClass="h-[360px] sm:h-[420px]"
+                heightClass="h-[290px] sm:h-[380px] lg:h-[420px]"
               />
             ) : (
-              <div className="flex h-[360px] sm:h-[420px] items-center justify-center rounded-[3px] border border-silver-mist bg-pure-white p-10">
+              <div className="flex h-[290px] sm:h-[380px] lg:h-[420px] items-center justify-center rounded-[3px] border border-silver-mist bg-pure-white p-6 sm:p-10">
                 <img
                   src={flatPreviewUrl}
                   alt={frame.name}

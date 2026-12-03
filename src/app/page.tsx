@@ -258,17 +258,17 @@ export default function HomePage() {
           />
         </svg>
 
-        <div className="relative z-10 mx-auto max-w-[1200px] px-5 py-16 sm:px-8 lg:py-24">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+        <div className="relative z-10 mx-auto max-w-[1200px] px-4 py-12 sm:px-8 sm:py-16 lg:py-24">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
             {/* Left Copywriting */}
             <div className="lg:col-span-6">
-              <p className="font-label text-[12px] text-signal-teal">
+              <p className="font-label text-[11px] sm:text-[12px] text-signal-teal">
                 JH OPTIK • MIM BANDUNG & JATINANGOR TOWN SQUARE
               </p>
-              <h1 className="font-display mt-4 text-[38px] leading-[1.18] text-pure-white sm:text-[52px] lg:text-[58px]">
+              <h1 className="font-display mt-3.5 text-[30px] leading-[1.18] text-pure-white sm:text-[46px] lg:text-[56px]">
                 PENGENALAN FRAME PRESISI & VIRTUAL TRY-ON
               </h1>
-              <p className="mt-5 max-w-xl text-[16px] leading-[1.6] text-silver-mist">
+              <p className="mt-4 max-w-xl text-[15px] leading-[1.6] text-silver-mist sm:mt-5 sm:text-[16px]">
                 Solusi penglihatan akurat dengan pilihan frame stylish, harga
                 paket jujur mulai Rp 275.000 termasuk lensa, serta pemeriksaan
                 mata profesional. Coba kecocokan frame langsung di wajah Anda
@@ -276,46 +276,46 @@ export default function HomePage() {
               </p>
 
               {/* Hero CTAs (DESIGN.md: Filled Signal Teal + Ghost White) */}
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <div className="mt-7 flex flex-col items-stretch gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
                 <button
                   type="button"
                   onClick={() => handleOpenTryOn(featuredFrame, "camera")}
-                  className="flex items-center gap-2 rounded-[3px] bg-signal-teal px-6 py-3.5 text-[14px] font-medium text-carbon-ink transition-opacity hover:opacity-90 cursor-pointer"
+                  className="flex items-center justify-center gap-2 rounded-[3px] bg-signal-teal px-6 py-3.5 text-[14px] font-medium text-carbon-ink transition-opacity hover:opacity-90 cursor-pointer"
                 >
                   <Camera className="h-4 w-4" />
                   Coba Virtual Try-On Sekarang
                 </button>
                 <a
                   href="#katalog"
-                  className="font-label rounded-[3px] border border-pure-white px-6 py-3.5 text-[12px] text-pure-white transition-colors hover:border-signal-teal hover:text-signal-teal"
+                  className="font-label rounded-[3px] border border-pure-white px-6 py-3.5 text-center text-[12px] text-pure-white transition-colors hover:border-signal-teal hover:text-signal-teal"
                 >
                   LIHAT KATALOG FRAME
                 </a>
               </div>
 
               {/* Trust Strip */}
-              <div className="mt-10 grid grid-cols-3 gap-4 border-t border-slate-veil pt-6">
+              <div className="mt-8 grid grid-cols-3 gap-3 border-t border-slate-veil pt-5 sm:mt-10 sm:gap-4 sm:pt-6">
                 <div>
-                  <span className="font-display block text-[22px] text-pure-white">
+                  <span className="font-display block text-[18px] sm:text-[22px] text-pure-white">
                     GRATIS
                   </span>
-                  <span className="text-[12px] text-silver-mist">
+                  <span className="text-[11px] sm:text-[12px] text-silver-mist">
                     Cek Mata Komputerisasi
                   </span>
                 </div>
                 <div>
-                  <span className="font-display block text-[22px] text-signal-teal">
+                  <span className="font-display block text-[18px] sm:text-[22px] text-signal-teal">
                     30 MNT
                   </span>
-                  <span className="text-[12px] text-silver-mist">
+                  <span className="text-[11px] sm:text-[12px] text-silver-mist">
                     Single Vision Siap Pakai
                   </span>
                 </div>
                 <div>
-                  <span className="font-display block text-[22px] text-pure-white">
+                  <span className="font-display block text-[18px] sm:text-[22px] text-pure-white">
                     275RB
                   </span>
-                  <span className="text-[12px] text-silver-mist">
+                  <span className="text-[11px] sm:text-[12px] text-silver-mist">
                     Paket Frame + Lensa
                   </span>
                 </div>
@@ -328,7 +328,7 @@ export default function HomePage() {
                 frame={featuredFrame}
                 variant={featuredVariant}
                 lensType="bluecromic"
-                heightClass="h-[340px] sm:h-[410px]"
+                heightClass="h-[300px] sm:h-[380px] lg:h-[410px]"
                 darkBg={true}
               />
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-silver-mist">
@@ -389,30 +389,30 @@ export default function HomePage() {
       </div>
 
       {/* 4. DEDICATED INTERACTIVE 3D SHOWROOM SECTION */}
-      <section id="studio-3d" className="bg-pure-white py-20">
-        <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+      <section id="studio-3d" className="bg-pure-white py-14 sm:py-20">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <p className="font-label text-[12px] text-graphite-tag">
               INSPEKSI DETAIL 360°
             </p>
-            <h2 className="font-display mt-2 text-[32px] leading-[1.25] text-carbon-ink sm:text-[42px]">
+            <h2 className="font-display mt-2 text-[26px] leading-[1.25] text-carbon-ink sm:text-[38px] lg:text-[42px]">
               3D INTERACTIVE SHOWROOM
             </h2>
-            <p className="mt-3 text-[16px] text-slate-veil">
+            <p className="mt-3 text-[15px] sm:text-[16px] text-slate-veil">
               Putar frame dari segala sudut, uji perubahan warna lensa
               Photochromic di bawah sinar UV, dan beralih langsung ke kamera AR
               Virtual Try-On.
             </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="mt-8 grid grid-cols-1 gap-6 sm:mt-12 sm:gap-8 lg:grid-cols-12">
             {/* 3D Canvas */}
             <div className="lg:col-span-8">
               <Glasses3DViewer
                 frame={featuredFrame}
                 variant={featuredVariant}
                 lensType="bluecromic"
-                heightClass="h-[380px] sm:h-[460px]"
+                heightClass="h-[300px] sm:h-[400px] lg:h-[460px]"
               />
             </div>
 

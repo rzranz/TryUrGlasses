@@ -285,7 +285,7 @@ export default function Glasses3DViewer({
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [autoRotate, setAutoRotate] = useState(true);
   const [localOutdoor, setLocalOutdoor] = useState(false);
-  const [zoomLevel, setZoomLevel] = useState(4.6);
+  const [zoomLevel, setZoomLevel] = useState(3.75);
 
   const isOutdoor =
     externalOutdoorMode !== undefined ? externalOutdoorMode : localOutdoor;
@@ -387,7 +387,11 @@ export default function Glasses3DViewer({
       root.rotation.x = rotationRef.current.x;
       root.rotation.y = rotationRef.current.y;
 
-      camera.position.z += (zoomRef.current - camera.position.z) * 0.12;
+      const responsiveZoom =
+        camera.aspect < 1
+          ? zoomRef.current * (1 / Math.max(0.62, camera.aspect)) * 0.85
+          : zoomRef.current;
+      camera.position.z += (responsiveZoom - camera.position.z) * 0.12;
       renderer.render(scene, camera);
     };
     animate();
@@ -452,7 +456,7 @@ export default function Glasses3DViewer({
 
   const resetView = () => {
     targetRotationRef.current = { x: 0.12, y: -0.42 };
-    setZoomLevel(4.6);
+    setZoomLevel(3.75);
     setAutoRotate(true);
   };
 
@@ -557,7 +561,7 @@ export default function Glasses3DViewer({
             </button>
             <button
               type="button"
-              onClick={() => setZoomLevel((z) => Math.max(3.1, z - 0.5))}
+              onClick={() => setZoomLevel((z) => Math.max(2.6, z - 0.45))}
               title="Perbesar"
               className={`flex h-8 w-8 items-center justify-center rounded-[3px] border transition-colors cursor-pointer ${
                 darkBg

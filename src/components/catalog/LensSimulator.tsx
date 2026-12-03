@@ -100,11 +100,11 @@ export default function LensSimulator() {
               />
 
               {/* Simulated Eyewear Lens Cutout */}
-              <div className="relative z-10 flex items-center gap-4">
+              <div className="relative z-10 flex items-center gap-2.5 sm:gap-4 px-3">
                 {[0, 1].map((idx) => (
                   <div
                     key={idx}
-                    className="relative flex h-[126px] w-[140px] sm:w-[168px] items-center justify-center rounded-[18px] border-[4px] border-carbon-ink transition-all duration-300"
+                    className="relative flex h-[108px] w-[124px] sm:h-[126px] sm:w-[168px] items-center justify-center rounded-[14px] sm:rounded-[18px] border-[3px] sm:border-[4px] border-carbon-ink transition-all duration-300"
                     style={{
                       backgroundColor: isAdaptive
                         ? `rgba(14, 20, 24, ${simulatedDarkness})`
@@ -113,17 +113,17 @@ export default function LensSimulator() {
                   >
                     {/* Subtle Specular Diagonal Glare */}
                     <div
-                      className="pointer-events-none absolute inset-0 rounded-[14px]"
+                      className="pointer-events-none absolute inset-0 rounded-[11px] sm:rounded-[14px]"
                       style={{
                         background:
                           "linear-gradient(125deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.04) 45%, transparent 60%)",
                       }}
                     />
-                    <div className="relative z-10 text-center">
-                      <span className="font-label block text-[10px] text-pure-white drop-shadow-sm">
+                    <div className="relative z-10 text-center px-1">
+                      <span className="font-label block text-[9px] sm:text-[10px] text-pure-white drop-shadow-sm">
                         {idx === 0 ? "FILTER SINAR BIRU" : "PROTEKSI UV"}
                       </span>
-                      <span className="font-display text-[20px] text-signal-teal">
+                      <span className="font-display text-[17px] sm:text-[20px] text-signal-teal">
                         {idx === 0
                           ? selectedLens.blueLightBlock
                           : selectedLens.uvProtection}
@@ -135,18 +135,18 @@ export default function LensSimulator() {
             </div>
 
             {/* Interactive UV Slider */}
-            <div className="rounded-[3px] border border-silver-mist bg-bone p-4">
-              <div className="mb-2 flex items-center justify-between text-[12px]">
-                <span className="font-label flex items-center gap-1.5 text-carbon-ink">
-                  <Monitor className="h-3.5 w-3.5" />
-                  INDOOR (LAYAR)
+            <div className="rounded-[3px] border border-silver-mist bg-bone p-3.5 sm:p-4">
+              <div className="mb-2 flex items-center justify-between gap-2 text-[11px] sm:text-[12px]">
+                <span className="font-label flex items-center gap-1 text-carbon-ink">
+                  <Monitor className="h-3.5 w-3.5 shrink-0" />
+                  <span>INDOOR</span>
                 </span>
-                <span className="font-label text-graphite-tag">
+                <span className="font-label hidden text-graphite-tag sm:inline">
                   GESER INTENSITAS MATAHARI (UV)
                 </span>
-                <span className="font-label flex items-center gap-1.5 text-carbon-ink">
-                  OUTDOOR (TERIK)
-                  <Sun className="h-3.5 w-3.5" />
+                <span className="font-label flex items-center gap-1 text-carbon-ink">
+                  <span>OUTDOOR UV</span>
+                  <Sun className="h-3.5 w-3.5 shrink-0" />
                 </span>
               </div>
               <input
