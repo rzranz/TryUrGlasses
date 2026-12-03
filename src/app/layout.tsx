@@ -1,32 +1,18 @@
 import type { Metadata } from "next";
-import { Jost, Poppins, Cabin } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
-const jost = Jost({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["700"],
-  variable: "--font-jost-google",
-  display: "swap",
-});
-
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-poppins-google",
-  display: "swap",
-});
-
-const cabin = Cabin({
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  variable: "--font-cabin-google",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter-google",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "JH OPTIK — Virtual Try-On & 3D Interactive Eyewear Showroom",
+  title: "JH OPTIK — Kacamata dan Softlens Center | Virtual Try-On & 3D Studio",
   description:
-    "Solusi penglihatan akurat dengan pilihan frame stylish, harga jujur, fitur Virtual Try-On AR, 3D interaktif, dan pemeriksaan mata profesional di MIM Bandung & JATOS.",
+    "JH Optik (JH Moriska) — Solusi penglihatan akurat dengan pilihan frame stylish, harga jujur, Virtual Try-On AR, 3D interaktif, dan pemeriksaan mata profesional di MIM Bandung & JATOS.",
 };
 
 export default function RootLayout({
@@ -35,11 +21,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="id"
-      className={`${jost.variable} ${poppins.variable} ${cabin.variable}`}
-    >
-      <body className="bg-pure-white text-carbon-ink antialiased selection:bg-signal-teal selection:text-carbon-ink">
+    <html lang="id" className={inter.variable}>
+      <body className="bg-paper text-primary-ink antialiased selection:bg-electric-blue selection:text-paper">
         {children}
       </body>
     </html>
