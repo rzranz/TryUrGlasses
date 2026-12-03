@@ -52,63 +52,63 @@ export default function ProductDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-carbon-ink/80 p-0 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-primary-ink/60 backdrop-blur-md p-0 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={`Detail ${frame.name}`}
     >
-      <div className="relative h-[100dvh] w-full max-w-[1060px] overflow-y-auto rounded-none border-carbon-ink bg-pure-white sm:h-auto sm:max-h-[92vh] sm:rounded-[3px] sm:border">
+      <div className="relative h-[100dvh] w-full max-w-[1060px] overflow-y-auto rounded-none bg-paper sm:h-auto sm:max-h-[92vh] sm:rounded-[28px]">
         {/* Top Bar */}
-        <div className="sticky top-0 z-20 flex items-center justify-between border-b border-silver-mist bg-pure-white px-6 py-4">
+        <div className="sticky top-0 z-20 flex items-center justify-between border-b border-hairline/70 bg-faded-surface/95 px-6 py-4 backdrop-blur-md">
           <div className="flex items-center gap-3">
-            <span className="font-label text-[12px] text-graphite-tag">
-              {frame.sku} • {frame.shapeLabel}
-            </span>
-            <span className="font-label rounded-[3px] bg-bone px-2.5 py-0.5 text-[11px] text-carbon-ink">
+            <span className="text-[13px] font-medium text-ember">
               {frame.packageLabel}
+            </span>
+            <span className="text-[13px] text-mid-gray">
+              {frame.sku} • {frame.shapeLabel}
             </span>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup detail produk"
-            className="flex h-8 w-8 items-center justify-center rounded-[3px] border border-carbon-ink text-carbon-ink hover:bg-carbon-ink hover:text-pure-white cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-cool-wash text-primary-ink hover:bg-hairline cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* 2-Column Split (55% Visual / 45% Purchase Controls) */}
+        {/* 2-Column Split */}
         <div className="grid grid-cols-1 lg:grid-cols-12">
           {/* Left Visual Column */}
-          <div className="border-b border-silver-mist bg-bone p-6 lg:col-span-7 lg:border-r lg:border-b-0">
-            <div className="mb-3 flex items-center justify-between">
-              <div className="flex gap-2">
+          <div className="bg-canvas p-5 sm:p-7 lg:col-span-7">
+            <div className="mb-4 flex items-center justify-between">
+              <div className="flex gap-1.5 rounded-full bg-paper p-1">
                 <button
                   type="button"
                   onClick={() => setViewMode("3d")}
-                  className={`font-label rounded-[3px] border px-3 py-1 text-[11px] cursor-pointer ${
+                  className={`rounded-full px-4 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
                     viewMode === "3d"
-                      ? "border-signal-teal bg-signal-teal text-carbon-ink"
-                      : "border-silver-mist bg-pure-white text-carbon-ink"
+                      ? "bg-primary-ink text-paper"
+                      : "text-mid-gray hover:text-primary-ink"
                   }`}
                 >
-                  VIEWER 3D 360°
+                  Viewer 3D 360°
                 </button>
                 <button
                   type="button"
                   onClick={() => setViewMode("flat")}
-                  className={`font-label rounded-[3px] border px-3 py-1 text-[11px] cursor-pointer ${
+                  className={`rounded-full px-4 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
                     viewMode === "flat"
-                      ? "border-signal-teal bg-signal-teal text-carbon-ink"
-                      : "border-silver-mist bg-pure-white text-carbon-ink"
+                      ? "bg-primary-ink text-paper"
+                      : "text-mid-gray hover:text-primary-ink"
                   }`}
                 >
-                  TAMPAK DEPAN
+                  Tampak Depan
                 </button>
               </div>
-              <span className="font-label text-[11px] text-graphite-tag">
-                BERAT {frame.dimensions.weightGrams} GRAM
+              <span className="text-[12px] font-medium text-mid-gray">
+                Berat {frame.dimensions.weightGrams} g
               </span>
             </div>
 
@@ -120,7 +120,7 @@ export default function ProductDetailModal({
                 heightClass="h-[290px] sm:h-[380px] lg:h-[420px]"
               />
             ) : (
-              <div className="flex h-[290px] sm:h-[380px] lg:h-[420px] items-center justify-center rounded-[3px] border border-silver-mist bg-pure-white p-6 sm:p-10">
+              <div className="flex h-[290px] sm:h-[380px] lg:h-[420px] items-center justify-center rounded-[28px] bg-paper p-6 sm:p-10">
                 <img
                   src={flatPreviewUrl}
                   alt={frame.name}
@@ -130,28 +130,28 @@ export default function ProductDetailModal({
             )}
 
             {/* Optical Specifications Strip */}
-            <div className="mt-4 grid grid-cols-3 gap-2">
-              <div className="rounded-[3px] border border-silver-mist bg-pure-white p-3 text-center">
-                <span className="font-label block text-[10px] text-graphite-tag">
-                  LEBAR LENSA
+            <div className="mt-4 grid grid-cols-3 gap-2.5">
+              <div className="rounded-[20px] bg-paper p-3.5 text-center">
+                <span className="block text-[11px] text-mid-gray">
+                  Lebar Lensa
                 </span>
-                <span className="mt-0.5 block text-[15px] font-medium text-carbon-ink">
+                <span className="mt-0.5 block text-[16px] font-semibold text-primary-ink">
                   {frame.dimensions.lensWidth} mm
                 </span>
               </div>
-              <div className="rounded-[3px] border border-silver-mist bg-pure-white p-3 text-center">
-                <span className="font-label block text-[10px] text-graphite-tag">
-                  NOSE BRIDGE
+              <div className="rounded-[20px] bg-paper p-3.5 text-center">
+                <span className="block text-[11px] text-mid-gray">
+                  Nose Bridge
                 </span>
-                <span className="mt-0.5 block text-[15px] font-medium text-carbon-ink">
+                <span className="mt-0.5 block text-[16px] font-semibold text-primary-ink">
                   {frame.dimensions.bridge} mm
                 </span>
               </div>
-              <div className="rounded-[3px] border border-silver-mist bg-pure-white p-3 text-center">
-                <span className="font-label block text-[10px] text-graphite-tag">
-                  PANJANG GAGANG
+              <div className="rounded-[20px] bg-paper p-3.5 text-center">
+                <span className="block text-[11px] text-mid-gray">
+                  Gagang
                 </span>
-                <span className="mt-0.5 block text-[15px] font-medium text-carbon-ink">
+                <span className="mt-0.5 block text-[16px] font-semibold text-primary-ink">
                   {frame.dimensions.temple} mm
                 </span>
               </div>
@@ -159,7 +159,7 @@ export default function ProductDetailModal({
           </div>
 
           {/* Right Info & Action Column */}
-          <div className="flex flex-col justify-between p-6 lg:col-span-5">
+          <div className="flex flex-col justify-between p-6 sm:p-7 lg:col-span-5">
             <div className="space-y-5">
               <div>
                 <div className="flex items-center gap-2">
@@ -167,36 +167,36 @@ export default function ProductDetailModal({
                     {[1, 2, 3, 4, 5].map((s) => (
                       <Star
                         key={s}
-                        className="h-3.5 w-3.5 fill-signal-teal text-signal-teal"
+                        className="h-3.5 w-3.5 fill-primary-ink text-primary-ink"
                       />
                     ))}
                   </div>
-                  <span className="text-[13px] text-slate-veil">
-                    {frame.rating.toFixed(1)} ({frame.reviewCount} ulasan cabang)
+                  <span className="text-[13px] text-mid-gray">
+                    {frame.rating.toFixed(1)} ({frame.reviewCount} ulasan)
                   </span>
                 </div>
-                <h2 className="font-display mt-2 text-[26px] leading-tight text-carbon-ink">
+                <h2 className="font-apple-display mt-2 text-[28px] font-semibold leading-tight tracking-[-0.02em] text-primary-ink">
                   {frame.name}
                 </h2>
-                <p className="mt-2 text-[14px] leading-relaxed text-slate-veil">
+                <p className="mt-2 text-[15px] leading-relaxed text-mid-gray">
                   {frame.description}
                 </p>
               </div>
 
-              <div className="space-y-1.5 border-y border-silver-mist py-3 text-[13px] text-slate-veil">
-                <div className="flex items-center gap-2">
-                  <Ruler className="h-4 w-4 text-carbon-ink" />
+              <div className="space-y-2 rounded-[20px] bg-canvas p-4 text-[13px] text-mid-gray">
+                <div className="flex items-center gap-2.5">
+                  <Ruler className="h-4 w-4 text-primary-ink" />
                   <span>
-                    <strong className="font-medium text-carbon-ink">
+                    <strong className="font-medium text-primary-ink">
                       Material:
                     </strong>{" "}
                     {frame.material}
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-carbon-ink" />
+                <div className="flex items-center gap-2.5">
+                  <ShieldCheck className="h-4 w-4 text-primary-ink" />
                   <span>
-                    <strong className="font-medium text-carbon-ink">
+                    <strong className="font-medium text-primary-ink">
                       Cocok Wajah:
                     </strong>{" "}
                     {frame.faceShapes.join(", ")}
@@ -206,8 +206,8 @@ export default function ProductDetailModal({
 
               {/* Variant Picker */}
               <div>
-                <span className="font-label mb-2 block text-[11px] text-graphite-tag">
-                  WARNA: {activeVariant.name}
+                <span className="mb-2 block text-[12px] font-medium text-mid-gray">
+                  Finish: <strong className="text-primary-ink">{activeVariant.name}</strong>
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {frame.variants.map((v, idx) => (
@@ -215,14 +215,14 @@ export default function ProductDetailModal({
                       key={v.id}
                       type="button"
                       onClick={() => setVariantIdx(idx)}
-                      className={`flex items-center gap-2 rounded-[3px] border px-3 py-1.5 text-[12px] cursor-pointer ${
+                      className={`flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
                         idx === variantIdx
-                          ? "border-signal-teal bg-bone text-carbon-ink"
-                          : "border-silver-mist bg-pure-white text-slate-veil hover:border-carbon-ink"
+                          ? "bg-primary-ink text-paper"
+                          : "bg-canvas text-primary-ink hover:bg-cool-wash"
                       }`}
                     >
                       <span
-                        className="h-3.5 w-3.5 rounded-[3px] border border-carbon-ink/30"
+                        className="h-3.5 w-3.5 rounded-full border border-paper/50"
                         style={{ backgroundColor: v.frameHex }}
                       />
                       {v.name}
@@ -233,8 +233,8 @@ export default function ProductDetailModal({
 
               {/* Lens Selector */}
               <div>
-                <span className="font-label mb-2 block text-[11px] text-graphite-tag">
-                  PILIH PAKET LENSA (TRANSPARAN)
+                <span className="mb-2 block text-[12px] font-medium text-mid-gray">
+                  Paket Lensa Transparan
                 </span>
                 <div className="space-y-1.5">
                   {LENS_OPTIONS.map((opt) => (
@@ -242,16 +242,16 @@ export default function ProductDetailModal({
                       key={opt.id}
                       type="button"
                       onClick={() => setLensType(opt.id)}
-                      className={`flex w-full items-center justify-between rounded-[3px] border px-3 py-2 text-left text-[13px] cursor-pointer ${
+                      className={`flex w-full items-center justify-between rounded-[14px] px-3.5 py-2.5 text-left text-[13px] transition-colors cursor-pointer ${
                         opt.id === lensType
-                          ? "border-signal-teal bg-bone text-carbon-ink"
-                          : "border-silver-mist bg-pure-white text-slate-veil hover:border-carbon-ink"
+                          ? "bg-canvas ring-2 ring-electric-blue text-primary-ink"
+                          : "bg-canvas/60 text-mid-gray hover:bg-canvas"
                       }`}
                     >
-                      <span className="font-medium text-carbon-ink">
+                      <span className="font-medium text-primary-ink">
                         {opt.shortName}
                       </span>
-                      <span className="text-[12px] text-graphite-tag">
+                      <span className="text-[12px] text-mid-gray">
                         {opt.extraPrice === 0
                           ? "Termasuk"
                           : `+${formatIDR(opt.extraPrice)}`}
@@ -263,8 +263,8 @@ export default function ProductDetailModal({
 
               {/* Branch Picker */}
               <div>
-                <span className="font-label mb-2 block text-[11px] text-graphite-tag">
-                  CABANG TUJUAN
+                <span className="mb-2 block text-[12px] font-medium text-mid-gray">
+                  Cabang Tujuan
                 </span>
                 <div className="grid grid-cols-2 gap-2">
                   {BRANCHES.map((b) => (
@@ -272,10 +272,10 @@ export default function ProductDetailModal({
                       key={b.id}
                       type="button"
                       onClick={() => setBranchId(b.id)}
-                      className={`rounded-[3px] border px-3 py-2 text-[12px] cursor-pointer ${
+                      className={`rounded-full px-3 py-2 text-[12px] font-medium transition-colors cursor-pointer ${
                         branchId === b.id
-                          ? "border-carbon-ink bg-carbon-ink text-pure-white"
-                          : "border-silver-mist bg-pure-white text-carbon-ink"
+                          ? "bg-primary-ink text-paper"
+                          : "bg-canvas text-primary-ink hover:bg-cool-wash"
                       }`}
                     >
                       {b.shortName}
@@ -285,13 +285,13 @@ export default function ProductDetailModal({
               </div>
             </div>
 
-            {/* CTAs following Blok DESIGN.md (Outlined Teal + Filled Teal) */}
-            <div className="mt-6 space-y-2.5 border-t border-silver-mist pt-4">
+            {/* Apple Pill CTAs */}
+            <div className="mt-6 space-y-2.5 border-t border-hairline/70 pt-4">
               <div className="flex items-baseline justify-between">
-                <span className="font-label text-[11px] text-graphite-tag">
-                  TOTAL ESTIMASI PAKET
+                <span className="text-[12px] text-mid-gray">
+                  Total Estimasi Paket
                 </span>
-                <span className="font-display text-[24px] tracking-[0.04em] text-carbon-ink">
+                <span className="font-apple-display text-[24px] font-semibold tracking-[-0.02em] text-primary-ink">
                   {formatIDR(totalPrice)}
                 </span>
               </div>
@@ -302,10 +302,10 @@ export default function ProductDetailModal({
                   onClose();
                   onOpenTryOn(frame, "camera");
                 }}
-                className="flex w-full items-center justify-center gap-2 rounded-[3px] border border-signal-teal bg-transparent px-5 py-3 text-[14px] font-medium text-carbon-ink transition-colors hover:bg-bone cursor-pointer"
+                className="flex w-full items-center justify-center gap-2 rounded-full border border-primary-ink/80 bg-transparent px-5 py-3 text-[15px] font-medium text-primary-ink transition-colors hover:bg-canvas cursor-pointer"
               >
-                <Camera className="h-4 w-4 text-carbon-ink" />
-                Coba Virtual Try-On (Kamera AR)
+                <Camera className="h-4 w-4" />
+                Coba Virtual Try-On (AR)
               </button>
 
               <a
@@ -319,10 +319,10 @@ export default function ProductDetailModal({
                 })}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex w-full items-center justify-center gap-2 rounded-[3px] bg-signal-teal px-5 py-3 text-[14px] font-medium text-carbon-ink transition-opacity hover:opacity-90"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-electric-blue px-5 py-3 text-[15px] font-medium text-paper transition-opacity hover:opacity-90"
               >
                 <MessageCircle className="h-4 w-4" />
-                Tanya Stok & Cek Mata Gratis via WhatsApp
+                Tanya Stok & Cek Mata Gratis
               </a>
             </div>
           </div>
