@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+@theme {
+  /* Colors — Blok Swiss Showroom */
+  --color-carbon-ink: #0a0d0f;
+  --color-pure-white: #ffffff;
+  --color-slate-veil: #2e3438;
+  --color-onyx: #000000;
+  --color-bone: #f7f7f7;
+  --color-footer-ash: #efefef;
+  --color-silver-mist: #d5d6d7;
+  --color-graphite-tag: #656565;
+  --color-signal-teal: #1dd8e1;
+
+  /* Typography — Font Families */
+  --font-poppins: var(--font-poppins-google), 'Poppins', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-jost: var(--font-jost-google), 'Jost', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-cabin: var(--font-cabin-google), 'Cabin', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Border Radius */
+  --radius-sm: 3px;
+  --radius-full: 100px;
+}
+
+:root {
+  --color-carbon-ink: #0a0d0f;
+  --color-pure-white: #ffffff;
+  --color-slate-veil: #2e3438;
+  --color-onyx: #000000;
+  --color-bone: #f7f7f7;
+  --color-footer-ash: #efefef;
+  --color-silver-mist: #d5d6d7;
+  --color-graphite-tag: #656565;
+  --color-signal-teal: #1dd8e1;
+
+  --page-max-width: 1200px;
+  --section-gap: 80px;
+  --card-padding: 24px;
+  --element-gap: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--color-pure-white);
+  color: var(--color-carbon-ink);
+}
+
+body {
+  font-family: var(--font-poppins);
+  background-color: var(--color-pure-white);
+  color: var(--color-carbon-ink);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Display Typography (Jost 700, wide 0.09em tracking) */
+.font-display {
+  font-family: var(--font-jost);
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  font-feature-settings: "ss01" on, "tnum" on;
+}
+
+/* Label / Eyebrow Typography (Cabin 500-600, uppercase, 0.09em tracking) */
+.font-label {
+  font-family: var(--font-cabin);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+
+/* Body / UI Typography (Poppins 400-500) */
+.font-body {
+  font-family: var(--font-poppins);
+}
+
+/* Infinite Running Text Marquee */
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 26s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Custom Range Input (Flat Swiss Style) */
+input[type="range"].swiss-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: #d5d6d7;
+  height: 2px;
+  border-radius: 3px;
+  outline: none;
+}
+
+input[type="range"].swiss-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: #1dd8e1;
+  border: 1px solid #0a0d0f;
+  cursor: pointer;
+}
+
+input[type="range"].swiss-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: #1dd8e1;
+  border: 1px solid #0a0d0f;
+  cursor: pointer;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f7f7f7;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d5d6d7;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #0a0d0f;
+}
