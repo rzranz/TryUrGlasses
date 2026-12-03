@@ -784,22 +784,23 @@ export default function VirtualTryOnModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-carbon-ink/85 p-0 sm:p-4 lg:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-primary-ink/60 backdrop-blur-md p-0 sm:p-4 lg:p-6"
       role="dialog"
       aria-modal="true"
       aria-label="JH Optik Virtual Try-On Studio"
     >
-      <div className="relative flex h-[100dvh] w-full max-w-[1160px] flex-col overflow-hidden rounded-none border-carbon-ink bg-pure-white sm:h-auto sm:max-h-[94vh] sm:rounded-[3px] sm:border">
+      <div className="relative flex h-[100dvh] w-full max-w-[1160px] flex-col overflow-hidden rounded-none bg-paper sm:h-auto sm:max-h-[94vh] sm:rounded-[28px]">
         {/* Top Modal Header */}
-        <div className="flex flex-col gap-2.5 border-b border-carbon-ink bg-pure-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-3.5">
+        <div className="flex flex-col gap-2.5 border-b border-hairline/70 bg-faded-surface/95 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <span className="font-display text-[15px] sm:text-[17px] tracking-[0.09em] text-carbon-ink">
-                JH OPTIK STUDIO
-              </span>
-              <span className="hidden h-4 w-[1px] bg-silver-mist md:inline-block" />
-              <span className="font-label hidden text-[11px] text-graphite-tag md:inline-block">
-                VIRTUAL TRY-ON & 3D INTERAKTIF
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/logo-jh-optik.png"
+                alt="JH Optik"
+                className="h-7 w-7 rounded-lg object-contain"
+              />
+              <span className="font-apple-display text-[17px] font-semibold tracking-[-0.02em] text-primary-ink">
+                JH Optik Studio
               </span>
             </div>
 
@@ -807,14 +808,14 @@ export default function VirtualTryOnModal({
               type="button"
               onClick={onClose}
               aria-label="Tutup Studio Try-On"
-              className="flex h-8 w-8 items-center justify-center rounded-[3px] border border-carbon-ink text-carbon-ink hover:bg-carbon-ink hover:text-pure-white transition-colors cursor-pointer sm:hidden"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-cool-wash text-primary-ink hover:bg-hairline transition-colors cursor-pointer sm:hidden"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          {/* Mode Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
+          {/* Mode Tabs (Apple Segmented Pills) */}
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
             {(
               [
                 { id: "camera", label: "Live Kamera", icon: Camera },
@@ -830,10 +831,10 @@ export default function VirtualTryOnModal({
                   key={tab.id}
                   type="button"
                   onClick={() => setMode(tab.id)}
-                  className={`font-label flex shrink-0 items-center gap-1.5 rounded-[3px] border px-2.5 py-1.5 text-[11px] transition-colors cursor-pointer sm:px-3 ${
+                  className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
                     active
-                      ? "border-signal-teal bg-signal-teal text-carbon-ink"
-                      : "border-silver-mist bg-pure-white text-carbon-ink hover:border-carbon-ink"
+                      ? "bg-primary-ink text-paper"
+                      : "bg-cool-wash/80 text-deep-gray hover:bg-cool-wash"
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -847,7 +848,7 @@ export default function VirtualTryOnModal({
             type="button"
             onClick={onClose}
             aria-label="Tutup Studio Try-On"
-            className="hidden h-8 w-8 items-center justify-center rounded-[3px] border border-carbon-ink text-carbon-ink hover:bg-carbon-ink hover:text-pure-white transition-colors cursor-pointer sm:flex"
+            className="hidden h-9 w-9 items-center justify-center rounded-full bg-cool-wash text-primary-ink hover:bg-hairline transition-colors cursor-pointer sm:flex"
           >
             <X className="h-4 w-4" />
           </button>
@@ -856,7 +857,7 @@ export default function VirtualTryOnModal({
         {/* Main Content Grid */}
         <div className="grid flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-12">
           {/* Left Stage: Camera / Upload / Studio / 3D Viewer */}
-          <div className="relative flex flex-col border-b border-silver-mist bg-bone p-3 sm:p-4 lg:col-span-7 lg:border-r lg:border-b-0">
+          <div className="relative flex flex-col bg-canvas p-4 sm:p-5 lg:col-span-7">
             {mode === "3d" ? (
               <Glasses3DViewer
                 frame={activeFrame}
@@ -866,7 +867,7 @@ export default function VirtualTryOnModal({
                 heightClass="h-[310px] sm:h-[420px] lg:h-[470px]"
               />
             ) : (
-              <div className="relative flex h-[310px] sm:h-[420px] lg:h-[470px] w-full items-center justify-center overflow-hidden rounded-[3px] border border-carbon-ink bg-carbon-ink">
+              <div className="relative flex h-[310px] sm:h-[420px] lg:h-[470px] w-full items-center justify-center overflow-hidden rounded-[28px] bg-primary-ink">
                 {/* Hidden video element for MediaPipe stream */}
                 <video
                   ref={videoRef}
@@ -887,25 +888,25 @@ export default function VirtualTryOnModal({
 
                 {/* Snapshot flash effect */}
                 {snapshotFlash && (
-                  <div className="pointer-events-none absolute inset-0 bg-pure-white/80" />
+                  <div className="pointer-events-none absolute inset-0 bg-paper/80" />
                 )}
 
                 {/* Upload Empty State */}
                 {mode === "upload" && !uploadedImageUrl && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-bone p-6 text-center">
-                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-[3px] border border-carbon-ink bg-pure-white">
-                      <Upload className="h-5 w-5 text-carbon-ink" />
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-canvas p-6 text-center">
+                    <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-paper">
+                      <Upload className="h-6 w-6 text-primary-ink" />
                     </div>
-                    <p className="font-display text-[18px] text-carbon-ink">
-                      UNGGAH FOTO SELFIE TAMPAK DEPAN
+                    <p className="font-apple-display text-[22px] font-semibold text-primary-ink">
+                      Unggah Foto Selfie Anda
                     </p>
-                    <p className="mt-2 max-w-sm text-[14px] text-slate-veil">
-                      Foto diproses 100% di browser Anda (tidak dikirim ke server).
-                      Cocok saat ruangan minim cahaya.
+                    <p className="mt-2 max-w-sm text-[14px] text-mid-gray">
+                      Diproses 100% di browser Anda untuk privasi penuh. Cocok
+                      digunakan saat ruangan minim cahaya.
                     </p>
-                    <label className="font-label mt-5 inline-flex cursor-pointer items-center gap-2 rounded-[3px] bg-signal-teal px-5 py-2.5 text-[12px] text-carbon-ink">
+                    <label className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-full bg-electric-blue px-6 py-2.5 text-[15px] font-medium text-paper transition-opacity hover:opacity-90">
                       <Upload className="h-4 w-4" />
-                      PILIH FOTO DARI PERANGKAT
+                      Pilih Foto
                       <input
                         type="file"
                         accept="image/*"
@@ -918,12 +919,12 @@ export default function VirtualTryOnModal({
 
                 {/* Camera Loading Overlay */}
                 {mode === "camera" && cameraStatus === "loading" && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-carbon-ink/90 p-6 text-center text-pure-white">
-                    <Loader2 className="mb-3 h-7 w-7 animate-spin text-signal-teal" />
-                    <p className="font-label text-[12px] text-signal-teal">
-                      MENGAKTIFKAN KAMERA AR
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-primary-ink/90 p-6 text-center text-paper">
+                    <Loader2 className="mb-3 h-7 w-7 animate-spin text-electric-blue" />
+                    <p className="text-[14px] font-medium text-paper">
+                      Mengaktifkan Kamera AR
                     </p>
-                    <p className="mt-1.5 text-[13px] text-silver-mist">
+                    <p className="mt-1.5 text-[13px] text-cool-wash/80">
                       {statusMessage}
                     </p>
                   </div>
@@ -931,28 +932,28 @@ export default function VirtualTryOnModal({
 
                 {/* Camera Error Fallback Overlay */}
                 {mode === "camera" && cameraStatus === "error" && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-carbon-ink p-6 text-center text-pure-white">
-                    <AlertCircle className="mb-3 h-8 w-8 text-signal-teal" />
-                    <p className="font-display text-[18px] text-pure-white">
-                      KAMERA TIDAK TERSEDIA
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-primary-ink p-6 text-center text-paper">
+                    <AlertCircle className="mb-3 h-8 w-8 text-electric-blue" />
+                    <p className="font-apple-display text-[20px] font-semibold text-paper">
+                      Kamera Tidak Tersedia
                     </p>
-                    <p className="mt-2 max-w-md text-[13px] text-silver-mist">
+                    <p className="mt-2 max-w-md text-[14px] text-cool-wash/80">
                       {statusMessage}
                     </p>
                     <div className="mt-5 flex flex-wrap justify-center gap-2.5">
                       <button
                         type="button"
                         onClick={() => setMode("studio")}
-                        className="font-label rounded-[3px] bg-signal-teal px-4 py-2 text-[12px] text-carbon-ink cursor-pointer"
+                        className="rounded-full bg-electric-blue px-5 py-2.5 text-[14px] font-medium text-paper cursor-pointer"
                       >
-                        GUNAKAN MODEL DEMO STUDIO
+                        Gunakan Model Demo
                       </button>
                       <button
                         type="button"
                         onClick={() => setMode("upload")}
-                        className="font-label rounded-[3px] border border-pure-white px-4 py-2 text-[12px] text-pure-white hover:border-signal-teal hover:text-signal-teal cursor-pointer"
+                        className="rounded-full border border-paper/40 px-5 py-2.5 text-[14px] text-paper hover:bg-paper/10 cursor-pointer"
                       >
-                        UPLOAD FOTO SELFIE
+                        Upload Foto Selfie
                       </button>
                     </div>
                   </div>
@@ -962,19 +963,19 @@ export default function VirtualTryOnModal({
                 {(mode === "camera" && cameraStatus === "active") ||
                 mode === "studio" ||
                 (mode === "upload" && uploadedImageUrl) ? (
-                  <div className="pointer-events-none absolute top-3 right-3 left-3 flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-label rounded-[3px] border border-signal-teal/60 bg-carbon-ink/85 px-2.5 py-1 text-[11px] text-signal-teal">
+                  <div className="pointer-events-none absolute top-3.5 right-3.5 left-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <span className="rounded-full bg-primary-ink/70 px-3 py-1 text-[11px] font-medium text-paper backdrop-blur-md">
                       {mode === "studio"
-                        ? "MODE STUDIO DEMO • INSTAN"
-                        : statusMessage || "AR TRACKING AKTIF"}
+                        ? "Mode Studio Demo"
+                        : statusMessage || "AR Tracking Aktif"}
                     </span>
 
                     {faceMetrics && mode !== "studio" && (
-                      <div className="flex items-center gap-1.5 rounded-[3px] border border-silver-mist/30 bg-carbon-ink/85 px-2.5 py-1 text-[11px] text-pure-white">
-                        <Sparkles className="h-3.5 w-3.5 text-signal-teal" />
-                        <span className="font-label">
-                          WAJAH: {faceMetrics.detectedFaceShape} • PD ~
-                          {faceMetrics.estimatedPdMm}MM
+                      <div className="flex items-center gap-1.5 rounded-full bg-primary-ink/70 px-3 py-1 text-[11px] font-medium text-paper backdrop-blur-md">
+                        <Sparkles className="h-3.5 w-3.5 text-electric-blue" />
+                        <span>
+                          Wajah {faceMetrics.detectedFaceShape} • PD ~
+                          {faceMetrics.estimatedPdMm}mm
                         </span>
                       </div>
                     )}
@@ -982,26 +983,26 @@ export default function VirtualTryOnModal({
                 ) : null}
 
                 {/* Bottom Action Strip on Canvas */}
-                <div className="absolute right-3 bottom-3 left-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="absolute right-3.5 bottom-3.5 left-3.5 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => setOutdoorMode((v) => !v)}
-                      className={`font-label flex items-center gap-1.5 rounded-[3px] border px-2.5 py-1.5 text-[11px] cursor-pointer ${
+                      className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-medium backdrop-blur-md cursor-pointer ${
                         outdoorMode
-                          ? "border-signal-teal bg-signal-teal text-carbon-ink"
-                          : "border-pure-white/40 bg-carbon-ink/80 text-pure-white hover:border-signal-teal"
+                          ? "bg-electric-blue text-paper"
+                          : "bg-primary-ink/70 text-paper hover:bg-primary-ink/85"
                       }`}
                     >
                       {outdoorMode ? (
                         <>
                           <Sun className="h-3.5 w-3.5" />
-                          UV OUTDOOR
+                          UV Outdoor
                         </>
                       ) : (
                         <>
                           <Monitor className="h-3.5 w-3.5" />
-                          INDOOR
+                          Indoor
                         </>
                       )}
                     </button>
@@ -1009,21 +1010,21 @@ export default function VirtualTryOnModal({
                     <button
                       type="button"
                       onClick={() => setShowFineTune((v) => !v)}
-                      className={`font-label flex items-center gap-1.5 rounded-[3px] border px-2.5 py-1.5 text-[11px] cursor-pointer ${
+                      className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-medium backdrop-blur-md cursor-pointer ${
                         showFineTune
-                          ? "border-signal-teal bg-signal-teal text-carbon-ink"
-                          : "border-pure-white/40 bg-carbon-ink/80 text-pure-white hover:border-signal-teal"
+                          ? "bg-electric-blue text-paper"
+                          : "bg-primary-ink/70 text-paper hover:bg-primary-ink/85"
                       }`}
                     >
                       <SlidersHorizontal className="h-3.5 w-3.5" />
-                      ATUR POSISI
+                      Atur Posisi
                     </button>
                   </div>
 
                   <div className="flex items-center gap-1.5">
                     {mode === "upload" && uploadedImageUrl && (
-                      <label className="font-label cursor-pointer rounded-[3px] border border-pure-white/40 bg-carbon-ink/80 px-2.5 py-1.5 text-[11px] text-pure-white hover:border-signal-teal">
-                        GANTI FOTO
+                      <label className="cursor-pointer rounded-full bg-primary-ink/70 px-3.5 py-1.5 text-[12px] font-medium text-paper backdrop-blur-md hover:bg-primary-ink/85">
+                        Ganti Foto
                         <input
                           type="file"
                           accept="image/*"
@@ -1036,10 +1037,10 @@ export default function VirtualTryOnModal({
                     <button
                       type="button"
                       onClick={handleDownloadSnapshot}
-                      className="font-label flex items-center gap-1.5 rounded-[3px] border border-pure-white/40 bg-carbon-ink/80 px-2.5 py-1.5 text-[11px] text-pure-white hover:border-signal-teal hover:text-signal-teal cursor-pointer"
+                      className="flex items-center gap-1.5 rounded-full bg-paper/90 px-3.5 py-1.5 text-[12px] font-medium text-primary-ink backdrop-blur-md hover:bg-paper cursor-pointer"
                     >
                       <Download className="h-3.5 w-3.5" />
-                      SIMPAN FOTO
+                      Simpan
                     </button>
                   </div>
                 </div>
@@ -1048,13 +1049,13 @@ export default function VirtualTryOnModal({
 
             {/* Fine-Tune Sliders Drawer */}
             {showFineTune && mode !== "3d" && (
-              <div className="mt-3 grid grid-cols-1 gap-3 rounded-[3px] border border-carbon-ink bg-pure-white p-3.5 sm:grid-cols-2">
+              <div className="mt-3 grid grid-cols-1 gap-3 rounded-[20px] bg-paper p-4 sm:grid-cols-2">
                 <div>
-                  <div className="mb-1 flex justify-between text-[12px]">
-                    <span className="font-label text-carbon-ink">
-                      UKURAN FRAME
+                  <div className="mb-1.5 flex justify-between text-[12px]">
+                    <span className="font-medium text-primary-ink">
+                      Ukuran Frame
                     </span>
-                    <span className="text-graphite-tag">
+                    <span className="text-mid-gray">
                       {Math.round(scaleAdjust * 100)}%
                     </span>
                   </div>
@@ -1065,15 +1066,15 @@ export default function VirtualTryOnModal({
                     step={0.02}
                     value={scaleAdjust}
                     onChange={(e) => setScaleAdjust(parseFloat(e.target.value))}
-                    className="swiss-range w-full"
+                    className="apple-range w-full"
                   />
                 </div>
                 <div>
-                  <div className="mb-1 flex justify-between text-[12px]">
-                    <span className="font-label text-carbon-ink">
-                      POSISI VERTIKAL
+                  <div className="mb-1.5 flex justify-between text-[12px]">
+                    <span className="font-medium text-primary-ink">
+                      Posisi Vertikal
                     </span>
-                    <span className="text-graphite-tag">
+                    <span className="text-mid-gray">
                       {yOffsetAdjust > 0 ? `+${yOffsetAdjust}` : yOffsetAdjust}px
                     </span>
                   </div>
@@ -1086,18 +1087,18 @@ export default function VirtualTryOnModal({
                     onChange={(e) =>
                       setYOffsetAdjust(parseInt(e.target.value, 10))
                     }
-                    className="swiss-range w-full"
+                    className="apple-range w-full"
                   />
                 </div>
               </div>
             )}
 
             {/* Live Frame Switcher Carousel */}
-            <div className="mt-3">
-              <p className="font-label mb-2 text-[11px] text-graphite-tag">
-                GANTI MODEL FRAME LANGSUNG ({FRAMES.length} MODEL)
+            <div className="mt-3.5">
+              <p className="mb-2 text-[12px] font-medium text-mid-gray">
+                Ganti model frame langsung ({FRAMES.length} model)
               </p>
-              <div className="flex gap-2 overflow-x-auto pb-1">
+              <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
                 {FRAMES.map((item) => {
                   const selected = item.id === activeFrame.id;
                   const thumbUrl = frameSvgToDataUrl({
@@ -1114,10 +1115,10 @@ export default function VirtualTryOnModal({
                         setActiveFrame(item);
                         setVariantIdx(0);
                       }}
-                      className={`flex min-w-[110px] flex-col items-center rounded-[3px] border p-2 text-center transition-colors cursor-pointer ${
+                      className={`flex min-w-[112px] flex-col items-center rounded-[18px] p-2.5 text-center transition-colors cursor-pointer ${
                         selected
-                          ? "border-signal-teal bg-pure-white"
-                          : "border-silver-mist bg-pure-white hover:border-carbon-ink"
+                          ? "bg-paper ring-2 ring-electric-blue"
+                          : "bg-paper/70 hover:bg-paper"
                       }`}
                     >
                       <img
@@ -1125,8 +1126,8 @@ export default function VirtualTryOnModal({
                         alt={item.name}
                         className="h-9 w-22 object-contain"
                       />
-                      <span className="mt-1 truncate text-[11px] font-medium text-carbon-ink max-w-[96px]">
-                        {item.sku} {item.shapeLabel}
+                      <span className="mt-1 max-w-[96px] truncate text-[11px] font-medium text-primary-ink">
+                        {item.shapeLabel}
                       </span>
                     </button>
                   );
@@ -1136,46 +1137,46 @@ export default function VirtualTryOnModal({
           </div>
 
           {/* Right Configuration & Conversion Panel */}
-          <div className="flex flex-col justify-between bg-pure-white p-5 lg:col-span-5">
+          <div className="flex flex-col justify-between bg-paper p-5 sm:p-6 lg:col-span-5">
             <div className="space-y-5">
               {/* Frame Header */}
               <div>
-                <div className="flex items-center justify-between">
-                  <span className="font-label text-[11px] text-graphite-tag">
-                    {activeFrame.sku} • {activeFrame.packageLabel}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[12px] font-medium text-ember">
+                    {activeFrame.packageLabel}
                   </span>
-                  <span className="font-label rounded-[3px] bg-bone px-2 py-0.5 text-[11px] text-carbon-ink">
+                  <span className="rounded-full bg-canvas px-3 py-1 text-[11px] font-medium text-mid-gray">
                     {activeFrame.dimensions.lensWidth}-
                     {activeFrame.dimensions.bridge}-
-                    {activeFrame.dimensions.temple} MM
+                    {activeFrame.dimensions.temple} mm
                   </span>
                 </div>
-                <h3 className="font-display mt-1 text-[23px] leading-tight text-carbon-ink">
+                <h3 className="font-apple-display mt-1 text-[24px] font-semibold tracking-[-0.015em] text-primary-ink">
                   {activeFrame.name}
                 </h3>
-                <p className="mt-1 text-[13px] text-slate-veil">
+                <p className="mt-1 text-[14px] text-mid-gray">
                   {activeFrame.tagline}
                 </p>
               </div>
 
               {/* Face Shape Fit Check */}
-              <div className="rounded-[3px] border border-silver-mist bg-bone p-3">
-                <span className="font-label text-[11px] text-graphite-tag">
-                  REKOMENDASI BENTUK WAJAH
+              <div className="rounded-[20px] bg-canvas p-3.5">
+                <span className="text-[12px] font-medium text-mid-gray">
+                  Cocok untuk bentuk wajah
                 </span>
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                <div className="mt-2 flex flex-wrap gap-1.5">
                   {activeFrame.faceShapes.map((fs) => {
                     const isMatch = faceMetrics?.detectedFaceShape === fs;
                     return (
                       <span
                         key={fs}
-                        className={`font-label rounded-[3px] px-2 py-0.5 text-[11px] ${
+                        className={`rounded-full px-3 py-1 text-[12px] font-medium ${
                           isMatch
-                            ? "bg-signal-teal text-carbon-ink"
-                            : "border border-silver-mist bg-pure-white text-carbon-ink"
+                            ? "bg-electric-blue text-paper"
+                            : "bg-paper text-primary-ink"
                         }`}
                       >
-                        {fs} {isMatch ? "✓ COCOK" : ""}
+                        {fs} {isMatch ? "✓ Cocok" : ""}
                       </span>
                     );
                   })}
@@ -1185,10 +1186,10 @@ export default function VirtualTryOnModal({
               {/* Color Variant Picker */}
               <div>
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="font-label text-[11px] text-graphite-tag">
-                    PILIH WARNA FRAME
+                  <span className="text-[12px] font-medium text-mid-gray">
+                    Warna Frame
                   </span>
-                  <span className="text-[12px] font-medium text-carbon-ink">
+                  <span className="text-[13px] font-medium text-primary-ink">
                     {activeVariant.name}
                   </span>
                 </div>
@@ -1198,14 +1199,14 @@ export default function VirtualTryOnModal({
                       key={v.id}
                       type="button"
                       onClick={() => setVariantIdx(idx)}
-                      className={`flex items-center gap-2 rounded-[3px] border px-2.5 py-1.5 text-[12px] cursor-pointer ${
+                      className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
                         idx === variantIdx
-                          ? "border-signal-teal bg-bone text-carbon-ink"
-                          : "border-silver-mist bg-pure-white text-slate-veil hover:border-carbon-ink"
+                          ? "bg-primary-ink text-paper"
+                          : "bg-canvas text-primary-ink hover:bg-cool-wash"
                       }`}
                     >
                       <span
-                        className="h-3.5 w-3.5 rounded-[3px] border border-carbon-ink/30"
+                        className="h-3.5 w-3.5 rounded-full border border-paper/50"
                         style={{ backgroundColor: v.frameHex }}
                       />
                       <span>{v.name}</span>
@@ -1216,10 +1217,10 @@ export default function VirtualTryOnModal({
 
               {/* Lens Upgrade Selector */}
               <div>
-                <span className="font-label mb-2 block text-[11px] text-graphite-tag">
-                  SIMULASI & PAKET LENSA
+                <span className="mb-2 block text-[12px] font-medium text-mid-gray">
+                  Simulasi & Paket Lensa
                 </span>
-                <div className="grid grid-cols-2 gap-1.5">
+                <div className="grid grid-cols-2 gap-2">
                   {LENS_OPTIONS.slice(0, 4).map((lens) => {
                     const selected = lens.id === lensType;
                     return (
@@ -1227,18 +1228,18 @@ export default function VirtualTryOnModal({
                         key={lens.id}
                         type="button"
                         onClick={() => setLensType(lens.id)}
-                        className={`flex flex-col items-start rounded-[3px] border p-2.5 text-left transition-colors cursor-pointer ${
+                        className={`flex flex-col items-start rounded-[18px] p-3 text-left transition-colors cursor-pointer ${
                           selected
-                            ? "border-signal-teal bg-bone"
-                            : "border-silver-mist bg-pure-white hover:border-carbon-ink"
+                            ? "bg-canvas ring-2 ring-electric-blue"
+                            : "bg-canvas/60 hover:bg-canvas"
                         }`}
                       >
-                        <span className="text-[12px] font-medium text-carbon-ink">
+                        <span className="text-[13px] font-medium text-primary-ink">
                           {lens.shortName}
                         </span>
-                        <span className="text-[11px] text-graphite-tag">
+                        <span className="text-[11px] text-mid-gray">
                           {lens.extraPrice === 0
-                            ? "Termasuk Paket"
+                            ? "Termasuk paket"
                             : `+${formatIDR(lens.extraPrice)}`}
                         </span>
                       </button>
@@ -1249,8 +1250,8 @@ export default function VirtualTryOnModal({
 
               {/* Branch Selector for WhatsApp */}
               <div>
-                <span className="font-label mb-2 block text-[11px] text-graphite-tag">
-                  PILIH CABANG CEK MATA GRATIS
+                <span className="mb-2 block text-[12px] font-medium text-mid-gray">
+                  Cabang Cek Mata Gratis
                 </span>
                 <div className="grid grid-cols-2 gap-2">
                   {BRANCHES.map((branch) => (
@@ -1258,10 +1259,10 @@ export default function VirtualTryOnModal({
                       key={branch.id}
                       type="button"
                       onClick={() => setSelectedBranch(branch.id)}
-                      className={`rounded-[3px] border px-3 py-2 text-left text-[12px] cursor-pointer ${
+                      className={`rounded-full px-3.5 py-2 text-center text-[12px] font-medium transition-colors cursor-pointer ${
                         selectedBranch === branch.id
-                          ? "border-carbon-ink bg-carbon-ink text-pure-white"
-                          : "border-silver-mist bg-pure-white text-carbon-ink hover:border-carbon-ink"
+                          ? "bg-primary-ink text-paper"
+                          : "bg-canvas text-primary-ink hover:bg-cool-wash"
                       }`}
                     >
                       {branch.shortName}
@@ -1272,17 +1273,17 @@ export default function VirtualTryOnModal({
             </div>
 
             {/* Bottom Price & Conversion CTA */}
-            <div className="mt-6 border-t border-silver-mist pt-4">
+            <div className="mt-6 border-t border-hairline/70 pt-4">
               <div className="mb-3 flex items-baseline justify-between">
                 <div>
-                  <span className="font-label block text-[11px] text-graphite-tag">
-                    ESTIMASI PAKET LENGKAP
+                  <span className="block text-[12px] text-mid-gray">
+                    Estimasi Paket Lengkap
                   </span>
-                  <span className="text-[12px] text-slate-veil">
+                  <span className="text-[13px] font-medium text-primary-ink">
                     Frame + {activeLens.shortName}
                   </span>
                 </div>
-                <span className="font-display text-[24px] tracking-[0.04em] text-carbon-ink">
+                <span className="font-apple-display text-[24px] font-semibold tracking-[-0.02em] text-primary-ink">
                   {formatIDR(totalPrice)}
                 </span>
               </div>
@@ -1298,10 +1299,10 @@ export default function VirtualTryOnModal({
                 })}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex w-full items-center justify-center gap-2 rounded-[3px] bg-signal-teal px-5 py-3 text-[14px] font-medium text-carbon-ink transition-opacity hover:opacity-90"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-electric-blue px-6 py-3.5 text-[15px] font-medium text-paper transition-opacity hover:opacity-90"
               >
                 <MessageCircle className="h-4 w-4" />
-                Tanya Stok & Booking Cek Mata via WhatsApp
+                Tanya Stok & Booking via WhatsApp
               </a>
             </div>
           </div>

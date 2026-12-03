@@ -330,19 +330,19 @@ export default function Glasses3DViewer({
     renderer.toneMappingExposure = 1.15;
     container.appendChild(renderer.domElement);
 
-    // Studio Swiss Lighting Setup
-    const ambient = new THREE.AmbientLight(0xffffff, 1.1);
+    // Apple High-Key Studio Lighting Setup
+    const ambient = new THREE.AmbientLight(0xffffff, 1.35);
     scene.add(ambient);
 
     const keyLight = new THREE.DirectionalLight(0xffffff, 2.0);
-    keyLight.position.set(4, 5, 6);
+    keyLight.position.set(4, 6, 6);
     scene.add(keyLight);
 
-    const rimTealLight = new THREE.DirectionalLight(0x1dd8e1, 1.25);
-    rimTealLight.position.set(-5, 2, -4);
-    scene.add(rimTealLight);
+    const rimLight = new THREE.DirectionalLight(0xdcebff, 1.0);
+    rimLight.position.set(-5, 2, -4);
+    scene.add(rimLight);
 
-    const fillLight = new THREE.DirectionalLight(0xf7f7f7, 0.9);
+    const fillLight = new THREE.DirectionalLight(0xf5f5f7, 0.95);
     fillLight.position.set(0, -4, 3);
     scene.add(fillLight);
 
@@ -462,43 +462,28 @@ export default function Glasses3DViewer({
 
   return (
     <div
-      className={`relative w-full overflow-hidden rounded-[3px] select-none ${heightClass} ${
-        darkBg
-          ? "bg-carbon-ink border border-slate-veil"
-          : "bg-bone border border-silver-mist"
+      className={`relative w-full overflow-hidden rounded-[28px] select-none ${heightClass} ${
+        darkBg ? "bg-primary-ink" : "bg-canvas"
       }`}
     >
-      {/* Subtle architectural grid lines */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.06]"
-        style={{
-          backgroundImage: `linear-gradient(to right, ${
-            darkBg ? "#1dd8e1" : "#0a0d0f"
-          } 1px, transparent 1px), linear-gradient(to bottom, ${
-            darkBg ? "#1dd8e1" : "#0a0d0f"
-          } 1px, transparent 1px)`,
-          backgroundSize: "40px 40px",
-        }}
-      />
-
-      {/* Top Left Label */}
-      <div className="pointer-events-none absolute top-3 left-3 z-10 flex items-center gap-2">
+      {/* Top Left Floating Pill Label */}
+      <div className="pointer-events-none absolute top-4 left-4 z-10 flex items-center gap-2">
         <span
-          className={`font-label text-[11px] px-2.5 py-1 rounded-[3px] border ${
+          className={`rounded-full px-3.5 py-1 text-[12px] font-medium tracking-[-0.01em] ${
             darkBg
-              ? "bg-carbon-ink/80 text-signal-teal border-signal-teal/40"
-              : "bg-pure-white text-carbon-ink border-carbon-ink"
+              ? "bg-paper/15 text-paper backdrop-blur-md"
+              : "bg-paper/90 text-primary-ink backdrop-blur-md"
           }`}
         >
-          3D INTERAKTIF • 360°
+          3D Interaktif 360°
         </span>
         {!compact && (
           <span
-            className={`font-label text-[11px] ${
-              darkBg ? "text-silver-mist" : "text-graphite-tag"
+            className={`hidden text-[12px] sm:inline ${
+              darkBg ? "text-cool-wash/80" : "text-mid-gray"
             }`}
           >
-            DRAG UNTUK PUTAR
+            Geser untuk memutar
           </span>
         )}
       </div>
@@ -513,31 +498,31 @@ export default function Glasses3DViewer({
         className="h-full w-full cursor-grab active:cursor-grabbing touch-none"
       />
 
-      {/* Bottom Controls */}
+      {/* Bottom Floating Pill Controls */}
       {showControls && (
-        <div className="absolute right-3 bottom-3 left-3 z-10 flex flex-wrap items-center justify-between gap-2">
+        <div className="absolute right-4 bottom-4 left-4 z-10 flex flex-wrap items-center justify-between gap-2">
           {/* Indoor / Outdoor UV Toggle */}
           {externalOutdoorMode === undefined && (
             <button
               type="button"
               onClick={() => setLocalOutdoor((v) => !v)}
-              className={`font-label flex items-center gap-1.5 rounded-[3px] border px-3 py-1.5 text-[11px] transition-colors cursor-pointer ${
+              className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-[12px] font-medium transition-colors cursor-pointer ${
                 isOutdoor
-                  ? "border-signal-teal bg-signal-teal text-carbon-ink"
+                  ? "bg-electric-blue text-paper"
                   : darkBg
-                  ? "border-slate-veil bg-carbon-ink/90 text-pure-white hover:border-signal-teal"
-                  : "border-carbon-ink bg-pure-white text-carbon-ink hover:border-signal-teal"
+                  ? "bg-paper/15 text-paper backdrop-blur-md hover:bg-paper/25"
+                  : "bg-paper text-primary-ink hover:bg-cool-wash"
               }`}
             >
               {isOutdoor ? (
                 <>
                   <Sun className="h-3.5 w-3.5" />
-                  SIMULASI UV OUTDOOR
+                  Simulasi UV Outdoor
                 </>
               ) : (
                 <>
                   <Monitor className="h-3.5 w-3.5" />
-                  MODE INDOOR
+                  Mode Indoor
                 </>
               )}
             </button>
@@ -549,51 +534,51 @@ export default function Glasses3DViewer({
               type="button"
               onClick={() => setAutoRotate((r) => !r)}
               title="Toggle Putar Otomatis"
-              className={`flex h-8 w-8 items-center justify-center rounded-[3px] border transition-colors cursor-pointer ${
+              className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors cursor-pointer ${
                 autoRotate
-                  ? "border-signal-teal bg-signal-teal text-carbon-ink"
+                  ? "bg-primary-ink text-paper"
                   : darkBg
-                  ? "border-slate-veil bg-carbon-ink text-pure-white hover:border-signal-teal"
-                  : "border-carbon-ink bg-pure-white text-carbon-ink hover:border-signal-teal"
+                  ? "bg-paper/15 text-paper hover:bg-paper/25"
+                  : "bg-paper text-primary-ink hover:bg-cool-wash"
               }`}
             >
-              <RotateCw className="h-3.5 w-3.5" />
+              <RotateCw className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={() => setZoomLevel((z) => Math.max(2.6, z - 0.45))}
               title="Perbesar"
-              className={`flex h-8 w-8 items-center justify-center rounded-[3px] border transition-colors cursor-pointer ${
+              className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors cursor-pointer ${
                 darkBg
-                  ? "border-slate-veil bg-carbon-ink text-pure-white hover:border-signal-teal"
-                  : "border-carbon-ink bg-pure-white text-carbon-ink hover:border-signal-teal"
+                  ? "bg-paper/15 text-paper hover:bg-paper/25"
+                  : "bg-paper text-primary-ink hover:bg-cool-wash"
               }`}
             >
-              <ZoomIn className="h-3.5 w-3.5" />
+              <ZoomIn className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={() => setZoomLevel((z) => Math.min(6.4, z + 0.5))}
               title="Perkecil"
-              className={`flex h-8 w-8 items-center justify-center rounded-[3px] border transition-colors cursor-pointer ${
+              className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors cursor-pointer ${
                 darkBg
-                  ? "border-slate-veil bg-carbon-ink text-pure-white hover:border-signal-teal"
-                  : "border-carbon-ink bg-pure-white text-carbon-ink hover:border-signal-teal"
+                  ? "bg-paper/15 text-paper hover:bg-paper/25"
+                  : "bg-paper text-primary-ink hover:bg-cool-wash"
               }`}
             >
-              <ZoomOut className="h-3.5 w-3.5" />
+              <ZoomOut className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={resetView}
               title="Reset Sudut"
-              className={`flex h-8 w-8 items-center justify-center rounded-[3px] border transition-colors cursor-pointer ${
+              className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors cursor-pointer ${
                 darkBg
-                  ? "border-slate-veil bg-carbon-ink text-pure-white hover:border-signal-teal"
-                  : "border-carbon-ink bg-pure-white text-carbon-ink hover:border-signal-teal"
+                  ? "bg-paper/15 text-paper hover:bg-paper/25"
+                  : "bg-paper text-primary-ink hover:bg-cool-wash"
               }`}
             >
-              <RefreshCw className="h-3.5 w-3.5" />
+              <RefreshCw className="h-4 w-4" />
             </button>
           </div>
         </div>
