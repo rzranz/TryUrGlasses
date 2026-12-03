@@ -72,13 +72,13 @@ body {
 /* Apple SF Pro Display — Hero & Section Headlines */
 .font-apple-display {
   font-family: var(--font-display-apple);
-  font-feature-settings: "numr" on, "tnum" on;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Apple SF Pro Text — Body & UI */
 .font-apple-text {
   font-family: var(--font-text-apple);
-  font-feature-settings: "numr" on;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Infinite Running Text Marquee */
