@@ -317,14 +317,14 @@ export default function VirtualTryOnModal({
         drawStudioPortrait(ctx, w, h);
         const anchorX = w * 0.5;
         const anchorY = h * 0.445 + yOffsetAdjustRef.current;
-        const glassesWidth = w * 0.295 * scaleAdjustRef.current;
+        const glassesWidth = w * 0.425 * scaleAdjustRef.current;
         const glassesHeight = glassesWidth * (200 / 500);
 
         if (img && img.complete) {
           ctx.drawImage(
             img,
             anchorX - glassesWidth / 2,
-            anchorY - glassesHeight * 0.44,
+            anchorY - glassesHeight * 0.46,
             glassesWidth,
             glassesHeight
           );
@@ -345,7 +345,7 @@ export default function VirtualTryOnModal({
         const m = smoothedMetricsRef.current ?? {
           x: w * 0.5,
           y: h * 0.44,
-          width: drawW * 0.46,
+          width: drawW * 0.62,
           angle: 0,
         };
 
@@ -359,7 +359,7 @@ export default function VirtualTryOnModal({
           ctx.drawImage(
             img,
             -gWidth / 2,
-            -gHeight * 0.44,
+            -gHeight * 0.46,
             gWidth,
             gHeight
           );
@@ -387,6 +387,26 @@ export default function VirtualTryOnModal({
       renderStaticCanvas(overlayImgRef.current);
     }
   }, [scaleAdjust, yOffsetAdjust, mode, renderStaticCanvas]);
+
+  // Suppress benign MediaPipe WASM C++ INFO logs emitted via console.error
+  // so Next.js dev overlay does not treat TFLite XNNPACK INFO messages as runtime errors.
+  useEffect(() => {
+    if (!isOpen) return;
+    const originalError = console.error;
+    console.error = (...args: unknown[]) => {
+      const first = typeof args[0] === "string" ? args[0] : "";
+      if (
+        first.includes("INFO: Created TensorFlow Lite") ||
+        first.includes("WARNING: All log messages before absl::InitializeLog")
+      ) {
+        return;
+      }
+      originalError(...args);
+    };
+    return () => {
+      console.error = originalError;
+    };
+  }, [isOpen]);
 
   // Live Camera + Lazy MediaPipe Face Landmarker Effect
   useEffect(() => {
@@ -445,7 +465,7 @@ export default function VirtualTryOnModal({
             {
               baseOptions: {
                 modelAssetPath: FACE_LANDMARKER_MODEL_URL,
-                delegate: "GPU",
+                delegate: "CPU",
               },
               runningMode: "VIDEO",
               numFaces: 1,
@@ -502,7 +522,7 @@ export default function VirtualTryOnModal({
           // Run MediaPipe detection
           let targetX = cw * 0.5;
           let targetY = ch * 0.45;
-          let targetW = cw * 0.36;
+          let targetW = cw * 0.56;
           let targetAngle = 0;
           let detected = false;
 
@@ -514,7 +534,7 @@ export default function VirtualTryOnModal({
                 performance.now()
               );
               const lm = result?.faceLandmarks?.[0];
-              if (lm && lm.length > 263) {
+              if (lm && lm.length > 356) {
                 detected = true;
                 // Mirror X coordinates because video is mirrored
                 const mapX = (nx: number) => cw - (ox + nx * drawW);
@@ -523,6 +543,8 @@ export default function VirtualTryOnModal({
                 const bridge = lm[168];
                 const leftOuter = lm[33];
                 const rightOuter = lm[263];
+                const leftTemple = lm[127];
+                const rightTemple = lm[356];
 
                 const bx = mapX(bridge.x);
                 const by = mapY(bridge.y);
@@ -530,15 +552,20 @@ export default function VirtualTryOnModal({
                 const ly = mapY(leftOuter.y);
                 const rx = mapX(rightOuter.x);
                 const ry = mapY(rightOuter.y);
+                const tlx = mapX(leftTemple.x);
+                const tly = mapY(leftTemple.y);
+                const trx = mapX(rightTemple.x);
+                const tryY = mapY(rightTemple.y);
 
-                // Ensure left is actually to the left on screen
                 const dx = rx - lx;
                 const dy = ry - ly;
                 const eyeSpan = Math.hypot(dx, dy);
+                const templeSpan = Math.hypot(trx - tlx, tryY - tly);
 
+                // SVG rims+endpieces occupy ~80% of the 500px viewBox
                 targetX = bx;
-                targetY = by + eyeSpan * 0.04;
-                targetW = eyeSpan * 1.56;
+                targetY = by * 0.35 + ((ly + ry) / 2) * 0.65;
+                targetW = Math.max(templeSpan * 1.32, eyeSpan * 2.28);
                 targetAngle = Math.atan2(dy, dx);
                 // Normalize angle when mirrored
                 if (targetAngle > Math.PI / 2) targetAngle -= Math.PI;
@@ -587,7 +614,7 @@ export default function VirtualTryOnModal({
           const activePose = smoothedMetricsRef.current ?? {
             x: cw * 0.5,
             y: ch * 0.45,
-            width: cw * 0.36,
+            width: cw * 0.56,
             angle: 0,
           };
 
@@ -604,7 +631,7 @@ export default function VirtualTryOnModal({
             ctx.drawImage(
               overlayImg,
               -gWidth / 2,
-              -gHeight * 0.44,
+              -gHeight * 0.46,
               gWidth,
               gHeight
             );
@@ -692,27 +719,34 @@ export default function VirtualTryOnModal({
         );
         const res = landmarker.detect(img);
         const lm = res?.faceLandmarks?.[0];
-        if (lm && lm.length > 263) {
+        if (lm && lm.length > 356) {
           const bx = ox + lm[168].x * drawW;
           const by = oy + lm[168].y * drawH;
           const lx = ox + lm[33].x * drawW;
           const ly = oy + lm[33].y * drawH;
           const rx = ox + lm[263].x * drawW;
           const ry = oy + lm[263].y * drawH;
+          const tlx = ox + lm[127].x * drawW;
+          const tly = oy + lm[127].y * drawH;
+          const trx = ox + lm[356].x * drawW;
+          const tryY = oy + lm[356].y * drawH;
           const dx = rx - lx;
           const dy = ry - ly;
           const eyeSpan = Math.hypot(dx, dy);
+          const templeSpan = Math.hypot(trx - tlx, tryY - tly);
+          const computedW = Math.max(templeSpan * 1.32, eyeSpan * 2.28);
+          const computedY = by * 0.35 + ((ly + ry) / 2) * 0.65;
 
           smoothedMetricsRef.current = {
             x: bx,
-            y: by + eyeSpan * 0.04,
-            width: eyeSpan * 1.56,
+            y: computedY,
+            width: computedW,
             angle: Math.atan2(dy, dx),
           };
           setFaceMetrics({
             x: bx,
-            y: by,
-            width: eyeSpan * 1.56,
+            y: computedY,
+            width: computedW,
             angle: Math.atan2(dy, dx),
             estimatedPdMm: 62,
             detectedFaceShape: classifyFaceShape(lm),
@@ -750,26 +784,37 @@ export default function VirtualTryOnModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-carbon-ink/85 p-3 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-carbon-ink/85 p-0 sm:p-4 lg:p-6"
       role="dialog"
       aria-modal="true"
       aria-label="JH Optik Virtual Try-On Studio"
     >
-      <div className="relative flex max-h-[94vh] w-full max-w-[1160px] flex-col overflow-hidden rounded-[3px] border border-carbon-ink bg-pure-white">
+      <div className="relative flex h-[100dvh] w-full max-w-[1160px] flex-col overflow-hidden rounded-none border-carbon-ink bg-pure-white sm:h-auto sm:max-h-[94vh] sm:rounded-[3px] sm:border">
         {/* Top Modal Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-carbon-ink bg-pure-white px-5 py-3.5">
-          <div className="flex items-center gap-3">
-            <span className="font-display text-[17px] tracking-[0.09em] text-carbon-ink">
-              JH OPTIK STUDIO
-            </span>
-            <span className="hidden h-4 w-[1px] bg-silver-mist sm:inline-block" />
-            <span className="font-label hidden text-[11px] text-graphite-tag sm:inline-block">
-              VIRTUAL TRY-ON & 3D INTERAKTIF
-            </span>
+        <div className="flex flex-col gap-2.5 border-b border-carbon-ink bg-pure-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-3.5">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="font-display text-[15px] sm:text-[17px] tracking-[0.09em] text-carbon-ink">
+                JH OPTIK STUDIO
+              </span>
+              <span className="hidden h-4 w-[1px] bg-silver-mist md:inline-block" />
+              <span className="font-label hidden text-[11px] text-graphite-tag md:inline-block">
+                VIRTUAL TRY-ON & 3D INTERAKTIF
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Tutup Studio Try-On"
+              className="flex h-8 w-8 items-center justify-center rounded-[3px] border border-carbon-ink text-carbon-ink hover:bg-carbon-ink hover:text-pure-white transition-colors cursor-pointer sm:hidden"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
 
           {/* Mode Tabs */}
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
             {(
               [
                 { id: "camera", label: "Live Kamera", icon: Camera },
@@ -785,7 +830,7 @@ export default function VirtualTryOnModal({
                   key={tab.id}
                   type="button"
                   onClick={() => setMode(tab.id)}
-                  className={`font-label flex items-center gap-1.5 rounded-[3px] border px-3 py-1.5 text-[11px] transition-colors cursor-pointer ${
+                  className={`font-label flex shrink-0 items-center gap-1.5 rounded-[3px] border px-2.5 py-1.5 text-[11px] transition-colors cursor-pointer sm:px-3 ${
                     active
                       ? "border-signal-teal bg-signal-teal text-carbon-ink"
                       : "border-silver-mist bg-pure-white text-carbon-ink hover:border-carbon-ink"
@@ -802,7 +847,7 @@ export default function VirtualTryOnModal({
             type="button"
             onClick={onClose}
             aria-label="Tutup Studio Try-On"
-            className="flex h-8 w-8 items-center justify-center rounded-[3px] border border-carbon-ink text-carbon-ink hover:bg-carbon-ink hover:text-pure-white transition-colors cursor-pointer"
+            className="hidden h-8 w-8 items-center justify-center rounded-[3px] border border-carbon-ink text-carbon-ink hover:bg-carbon-ink hover:text-pure-white transition-colors cursor-pointer sm:flex"
           >
             <X className="h-4 w-4" />
           </button>
@@ -811,17 +856,17 @@ export default function VirtualTryOnModal({
         {/* Main Content Grid */}
         <div className="grid flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-12">
           {/* Left Stage: Camera / Upload / Studio / 3D Viewer */}
-          <div className="relative flex flex-col border-b border-silver-mist bg-bone p-4 lg:col-span-7 lg:border-r lg:border-b-0">
+          <div className="relative flex flex-col border-b border-silver-mist bg-bone p-3 sm:p-4 lg:col-span-7 lg:border-r lg:border-b-0">
             {mode === "3d" ? (
               <Glasses3DViewer
                 frame={activeFrame}
                 variant={activeVariant}
                 lensType={lensType}
                 outdoorMode={outdoorMode}
-                heightClass="h-[420px] sm:h-[470px]"
+                heightClass="h-[310px] sm:h-[420px] lg:h-[470px]"
               />
             ) : (
-              <div className="relative flex h-[420px] sm:h-[470px] w-full items-center justify-center overflow-hidden rounded-[3px] border border-carbon-ink bg-carbon-ink">
+              <div className="relative flex h-[310px] sm:h-[420px] lg:h-[470px] w-full items-center justify-center overflow-hidden rounded-[3px] border border-carbon-ink bg-carbon-ink">
                 {/* Hidden video element for MediaPipe stream */}
                 <video
                   ref={videoRef}
@@ -835,7 +880,9 @@ export default function VirtualTryOnModal({
                   ref={canvasRef}
                   width={800}
                   height={600}
-                  className="h-full w-full object-contain"
+                  className={`h-full w-full ${
+                    mode === "camera" ? "object-cover" : "object-contain"
+                  }`}
                 />
 
                 {/* Snapshot flash effect */}
@@ -1013,8 +1060,8 @@ export default function VirtualTryOnModal({
                   </div>
                   <input
                     type="range"
-                    min={0.75}
-                    max={1.35}
+                    min={0.7}
+                    max={1.6}
                     step={0.02}
                     value={scaleAdjust}
                     onChange={(e) => setScaleAdjust(parseFloat(e.target.value))}
