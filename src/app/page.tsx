@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import {
   Menu,
   X,
@@ -24,7 +25,6 @@ import {
   type PackageTier,
 } from "@/data/frames";
 import FrameCard from "@/components/catalog/FrameCard";
-import ProductDetailModal from "@/components/catalog/ProductDetailModal";
 import LensSimulator from "@/components/catalog/LensSimulator";
 import VirtualTryOnModal from "@/components/try-on/VirtualTryOnModal";
 import CheckoutModal, {
@@ -55,11 +55,10 @@ export default function HomePage() {
   );
   const [activeTier, setActiveTier] = useState<"all" | PackageTier>("all");
 
-  // Modals
+  // On-demand Modals (only mounted when active)
   const [tryOnOpen, setTryOnOpen] = useState(false);
   const [tryOnFrame, setTryOnFrame] = useState<EyewearFrame>(FRAMES[0]);
   const [tryOnMode, setTryOnMode] = useState<"camera" | "3d">("camera");
-  const [detailFrame, setDetailFrame] = useState<EyewearFrame | null>(null);
 
   // Checkout & Live Order Tracking State
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -426,8 +425,6 @@ export default function HomePage() {
                     key={frame.id}
                     frame={frame}
                     onTryOn={handleOpenTryOn}
-                    onSelectDetail={(f) => setDetailFrame(f)}
-                    onCheckout={(f) => handleOpenCheckout(f, 0, "bluecromic")}
                   />
                 ))}
               </div>
@@ -469,21 +466,28 @@ export default function HomePage() {
                     className="grid grid-cols-1 items-center gap-6 rounded-[16px] border border-hairline bg-paper p-6 sm:p-8 md:grid-cols-12 lg:col-span-12"
                   >
                     <div className="md:col-span-6">
-                      <img
-                        src={sun.imageUrl}
-                        alt={sun.name}
-                        width={560}
-                        height={320}
-                        className="mx-auto max-h-[220px] w-full object-contain"
-                      />
+                      <Link
+                        href={`/produk/${sun.id}`}
+                        className="block transition-transform duration-300 hover:scale-[1.02]"
+                      >
+                        <img
+                          src={sun.imageUrl}
+                          alt={sun.name}
+                          width={560}
+                          height={320}
+                          className="mx-auto max-h-[220px] w-full object-contain"
+                        />
+                      </Link>
                     </div>
                     <div className="md:col-span-6">
                       <span className="text-[12px] font-medium text-mid-gray uppercase">
                         {sun.sku} • {sun.totalWidthMm} mm ({sun.fitLabel})
                       </span>
-                      <h3 className="font-apple-display mt-1 text-[28px] font-semibold text-primary-ink">
-                        {sun.name}
-                      </h3>
+                      <Link href={`/produk/${sun.id}`} className="block">
+                        <h3 className="font-apple-display mt-1 text-[28px] font-semibold text-primary-ink hover:underline">
+                          {sun.name}
+                        </h3>
+                      </Link>
                       <p className="mt-2 text-[15px] leading-relaxed text-mid-gray">
                         {sun.description}
                       </p>
@@ -499,13 +503,12 @@ export default function HomePage() {
                           <Camera className="h-4 w-4" aria-hidden="true" />
                           Coba Virtual Sunglasses
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => handleOpenCheckout(sun, 0, "standar")}
+                        <Link
+                          href={`/produk/${sun.id}`}
                           className="inline-flex min-h-[44px] items-center rounded-full border border-primary-ink bg-paper px-6 py-2.5 text-[14px] font-medium text-primary-ink hover:bg-canvas"
                         >
-                          Pesan / Pick-Up Gerai
-                        </button>
+                          Lihat Detail &amp; Pesan
+                        </Link>
                       </div>
                     </div>
                   </div>
@@ -819,32 +822,29 @@ export default function HomePage() {
         </div>
       </footer>
 
-      {/* MODALS */}
-      <VirtualTryOnModal
-        isOpen={tryOnOpen}
-        initialFrame={tryOnFrame}
-        initialMode={tryOnMode}
-        onCheckout={handleOpenCheckout}
-        onClose={() => setTryOnOpen(false)}
-      />
+      {/* ON-DEMAND MODALS (mounted only when triggered) */}
+      {tryOnOpen && (
+        <VirtualTryOnModal
+          isOpen={tryOnOpen}
+          initialFrame={tryOnFrame}
+          initialMode={tryOnMode}
+          onCheckout={handleOpenCheckout}
+          onClose={() => setTryOnOpen(false)}
+        />
+      )}
 
-      <ProductDetailModal
-        frame={detailFrame}
-        onClose={() => setDetailFrame(null)}
-        onOpenTryOn={handleOpenTryOn}
-        onCheckout={handleOpenCheckout}
-      />
-
-      <CheckoutModal
-        isOpen={checkoutOpen}
-        frame={checkoutFrame}
-        variant={checkoutVariant}
-        lensType={checkoutLens}
-        existingOrder={latestOrder}
-        onOrderCreated={(order) => setLatestOrder(order)}
-        onOrderUpdated={(order) => setLatestOrder(order)}
-        onClose={() => setCheckoutOpen(false)}
-      />
+      {checkoutOpen && (
+        <CheckoutModal
+          isOpen={checkoutOpen}
+          frame={checkoutFrame}
+          variant={checkoutVariant}
+          lensType={checkoutLens}
+          existingOrder={latestOrder}
+          onOrderCreated={(order) => setLatestOrder(order)}
+          onOrderUpdated={(order) => setLatestOrder(order)}
+          onClose={() => setCheckoutOpen(false)}
+        />
+      )}
     </div>
   );
 }
