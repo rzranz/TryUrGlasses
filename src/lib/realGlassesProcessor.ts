@@ -2,16 +2,14 @@ import type { FrameShape } from "@/data/frames";
 
 /**
  * Processes real front-facing studio eyewear photographs (on #FFFFFF white background)
- * into clean, anti-aliased transparent-background canvases for realistic AR Try-On.
+ * into clean, color-decontaminated transparent-background canvases for realistic AR Try-On.
  *
- * Key algorithmic steps:
- * 1. Exterior flood-fill removes the white studio background with smooth edge feathering.
- * 2. Multi-source BFS computes each pixel's exact distance to the exterior (`distToExterior`).
- *    - Every solid pixel within `rimMaxThickness` of the exterior is part of the FRONT RIM
- *      (left rim, right rim, top, bottom, bridge, hinges, nosepads) and is 100% PRESERVED.
- *    - Solid pixels deeper than `rimMaxThickness` inside the lens cavities are strictly the
- *      folded REAR TEMPLE ARMS behind the lenses, which are cleanly replaced with lens glass.
- * 3. Auto-crops tightly to the outer physical frame edges so 100% of width = frame.totalWidthMm.
+ * Improvements:
+ * 1. Exterior flood-fill removes the white studio background.
+ * 2. Edge color decontamination darkens semi-transparent anti-aliased boundary pixels
+ *    so dark acetate frames never show a 1px white halo against skin.
+ * 3. Multi-source BFS preserves 100% of front rims while cleanly clearing folded rear
+ *    temple arms inside optical lenses (while preserving dark polarized lenses on sunglasses).
  */
 
 const processedCache = new Map<string, HTMLCanvasElement>();
@@ -22,11 +20,12 @@ export async function loadRealGlassesOverlay(
   options?: {
     tintHex?: string;
     tintOpacity?: number;
+    isSunglasses?: boolean;
   }
 ): Promise<HTMLCanvasElement> {
   const cacheKey = `${imageUrl}|${shape}|${options?.tintHex ?? "none"}|${
     options?.tintOpacity ?? 0
-  }`;
+  }|${options?.isSunglasses ? "sun" : "opt"}`;
   const cached = processedCache.get(cacheKey);
   if (cached) return cached;
 
@@ -99,7 +98,7 @@ export async function loadRealGlassesOverlay(
     if (y < srcH - 1) pushExterior(x, y + 1);
   }
 
-  // First pass: find bounding box of non-exterior pixels so rim thickness scales proportionally
+  // Find bounding box of non-exterior frame pixels
   let minX = srcW;
   let minY = srcH;
   let maxX = 0;
@@ -124,11 +123,8 @@ export async function loadRealGlassesOverlay(
   const framePixelWidth = maxX - minX + 1;
 
   // Step 2: Multi-source BFS distance transform from exterior into the frame
-  // Front rims (left, right, top, bottom, bridge, hinges, nosepads) ALL touch the exterior,
-  // so their distance to exterior is <= rimMaxThickness.
-  // Rear temple arms hanging inside the lenses have distance > rimMaxThickness.
   const rimMaxThickness =
-    shape === "round" || shape === "aviator"
+    shape === "round" || shape === "aviator" || shape === "geometric"
       ? Math.max(10, Math.round(framePixelWidth * 0.032))
       : Math.max(18, Math.round(framePixelWidth * 0.062));
 
@@ -137,7 +133,6 @@ export async function loadRealGlassesOverlay(
   let dHead = 0;
   let dTail = 0;
 
-  // Seed BFS with all exterior boundary pixels adjacent to non-exterior pixels
   for (let y = 0; y < srcH; y++) {
     for (let x = 0; x < srcW; x++) {
       const p = y * srcW + x;
@@ -201,12 +196,12 @@ export async function loadRealGlassesOverlay(
       data[idx] = 244;
       data[idx + 1] = 249;
       data[idx + 2] = 255;
-      data[idx + 3] = 18;
+      data[idx + 3] = 16;
     }
   };
 
-  // Step 3: Final alpha-matting pass
-  // Preserve 100% of front rims (dist <= rimMaxThickness), remove deep interior rear temple arms
+  // Step 3: Alpha-matting + white-fringe color decontamination
+  const isSun = Boolean(options?.isSunglasses);
   for (let y = 0; y < srcH; y++) {
     for (let x = 0; x < srcW; x++) {
       const p = y * srcW + x;
@@ -223,19 +218,32 @@ export async function loadRealGlassesOverlay(
       const lum = 0.299 * r + 0.587 * g + 0.114 * b;
       const sat = Math.max(r, g, b) - Math.min(r, g, b);
 
-      // Deep inside the lens cavity (farther from exterior than front rim thickness):
-      // Replace any rear temple arm or interior white with clean optical lens glass
-      if (dist[p] > rimMaxThickness) {
+      // For sunglasses, keep real smoked polarized lenses (semi-transparent ~84% opacity)
+      if (isSun && dist[p] > rimMaxThickness) {
+        data[idx + 3] = 215;
+        continue;
+      }
+
+      // For optical frames, clean out any rear temple arms deep inside the lens cavities
+      if (!isSun && dist[p] > rimMaxThickness) {
         writeLensGlass(idx);
         continue;
       }
 
-      // Within front rim band: preserve solid rim pixels, turn pure white lens edge to glass
-      if (lum > 226 && sat < 22) {
-        writeLensGlass(idx);
-      } else if (lum > 205 && sat < 26) {
-        const edgeAlpha = Math.round(((232 - lum) / 27) * 255);
-        data[idx + 3] = Math.max(0, Math.min(255, edgeAlpha));
+      // Within front rim band: eliminate white halo fringe on anti-aliased edges
+      if (lum > 224 && sat < 22) {
+        if (dist[p] <= 2) {
+          data[idx + 3] = 0;
+        } else {
+          writeLensGlass(idx);
+        }
+      } else if (lum > 185 && sat < 26 && dist[p] <= 3) {
+        // Decontaminate white bleed on the outermost 2-3px anti-aliased edge
+        const alphaRatio = Math.max(0, Math.min(1, (226 - lum) / 41));
+        data[idx] = Math.round(r * alphaRatio);
+        data[idx + 1] = Math.round(g * alphaRatio);
+        data[idx + 2] = Math.round(b * alphaRatio);
+        data[idx + 3] = Math.round(alphaRatio * 230);
       } else {
         data[idx + 3] = 255;
       }

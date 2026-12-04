@@ -24,7 +24,7 @@ import {
   type LensTypeId,
 } from "@/data/frames";
 import { loadRealGlassesOverlay } from "@/lib/realGlassesProcessor";
-import Glasses3DViewer from "@/components/viewer/Glasses3DViewer";
+import RealPhoto3DShowcase from "@/components/viewer/RealPhoto3DShowcase";
 
 type TryOnMode = "camera" | "upload" | "3d";
 
@@ -32,6 +32,11 @@ interface VirtualTryOnModalProps {
   isOpen: boolean;
   initialFrame: EyewearFrame;
   initialMode?: TryOnMode;
+  onCheckout?: (
+    frame: EyewearFrame,
+    variantIdx: number,
+    lensType: LensTypeId
+  ) => void;
   onClose: () => void;
 }
 
@@ -114,6 +119,7 @@ export default function VirtualTryOnModal({
   isOpen,
   initialFrame,
   initialMode = "camera",
+  onCheckout,
   onClose,
 }: VirtualTryOnModalProps) {
   const [mode, setMode] = useState<TryOnMode>(initialMode);
@@ -219,38 +225,38 @@ export default function VirtualTryOnModal({
       const rightHingeX = centerX + (halfFrontW * cosR - hingeOffsetY * sinR);
       const rightHingeY = centerY + (halfFrontW * sinR + hingeOffsetY * cosR);
 
-      // Draw perspective side temples connecting hinges back toward left & right ears
-      // Drawn behind the front frame so turning the head looks 3D and realistic
+      // Draw perspective side temples connecting hinges back toward top of left & right ears
       const templeColor = frame.variants[0]?.frameHex ?? "#181a1d";
-      const templeThickness = Math.max(3, gHeight * 0.065);
+      const templeThickness = Math.max(3.5, gHeight * 0.082);
+      const earLiftY = gHeight * 0.07;
       ctx.save();
       ctx.strokeStyle = templeColor;
       ctx.lineWidth = templeThickness;
       ctx.lineCap = "round";
-      ctx.globalAlpha = 0.88;
+      ctx.globalAlpha = 0.92;
 
-      // Left temple (more visible when turning right)
       if (pose.leftEarX < leftHingeX + gWidth * 0.06) {
+        const targetLY = pose.leftEarY - earLiftY;
         ctx.beginPath();
         ctx.moveTo(leftHingeX, leftHingeY);
         ctx.quadraticCurveTo(
           (leftHingeX + pose.leftEarX) / 2,
-          (leftHingeY + pose.leftEarY) / 2 - gHeight * 0.04,
+          (leftHingeY + targetLY) / 2 - gHeight * 0.03,
           pose.leftEarX,
-          pose.leftEarY
+          targetLY
         );
         ctx.stroke();
       }
 
-      // Right temple (more visible when turning left)
       if (pose.rightEarX > rightHingeX - gWidth * 0.06) {
+        const targetRY = pose.rightEarY - earLiftY;
         ctx.beginPath();
         ctx.moveTo(rightHingeX, rightHingeY);
         ctx.quadraticCurveTo(
           (rightHingeX + pose.rightEarX) / 2,
-          (rightHingeY + pose.rightEarY) / 2 - gHeight * 0.04,
+          (rightHingeY + targetRY) / 2 - gHeight * 0.03,
           pose.rightEarX,
-          pose.rightEarY
+          targetRY
         );
         ctx.stroke();
       }
@@ -310,6 +316,7 @@ export default function VirtualTryOnModal({
     loadRealGlassesOverlay(activeFrame.imageUrl, activeFrame.shape, {
       tintHex,
       tintOpacity,
+      isSunglasses: activeFrame.isSunglasses,
     })
       .then((processed) => {
         if (cancelled) return;
@@ -827,11 +834,9 @@ export default function VirtualTryOnModal({
           {/* Left Viewport */}
           <div className="flex flex-col bg-canvas p-4 sm:p-5 lg:col-span-7">
             {mode === "3d" ? (
-              <Glasses3DViewer
+              <RealPhoto3DShowcase
                 frame={activeFrame}
-                variant={activeVariant}
                 lensType={lensType}
-                outdoorMode={outdoorMode}
                 heightClass="h-[320px] sm:h-[430px] lg:h-[480px]"
               />
             ) : (
@@ -987,10 +992,10 @@ export default function VirtualTryOnModal({
             {/* Real Photo Frame Switcher Bar */}
             <div className="mt-4">
               <p className="mb-2 text-[12px] font-medium text-mid-gray">
-                Bandingkan model frame asli (ukuran otomatis sesuai spesifikasi
-                mm)
+                Bandingkan {FRAMES.length} model frame asli (ukuran otomatis
+                sesuai spesifikasi mm)
               </p>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
                 {FRAMES.map((item) => {
                   const selected = item.id === activeFrame.id;
                   return (
@@ -1001,7 +1006,7 @@ export default function VirtualTryOnModal({
                         setActiveFrame(item);
                         setVariantIdx(0);
                       }}
-                      className={`flex flex-col items-center rounded-[14px] bg-paper p-2.5 text-center transition-colors cursor-pointer ${
+                      className={`flex min-w-[116px] shrink-0 flex-col items-center rounded-[14px] bg-paper p-2.5 text-center transition-colors cursor-pointer ${
                         selected
                           ? "ring-2 ring-primary-ink"
                           : "hover:bg-paper/80"
@@ -1155,22 +1160,37 @@ export default function VirtualTryOnModal({
                 </span>
               </div>
 
-              <a
-                href={buildWhatsAppUrl({
-                  branchId: selectedBranch,
-                  frameName: activeFrame.name,
-                  sku: activeFrame.sku,
-                  variantName: activeVariant.name,
-                  lensName: activeLens.name,
-                  intent: "tryon",
-                })}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-primary-ink px-6 py-3 text-[15px] font-medium text-paper transition-opacity hover:opacity-90"
-              >
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                Tanya Stok &amp; Booking via WhatsApp
-              </a>
+              <div className="space-y-2">
+                {onCheckout && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onCheckout(activeFrame, variantIdx, lensType);
+                    }}
+                    className="flex min-h-[46px] w-full items-center justify-center rounded-full bg-primary-ink px-6 py-3 text-[14px] font-medium text-paper transition-opacity hover:opacity-90"
+                  >
+                    Checkout (Pick-Up Gerai / Kurir)
+                  </button>
+                )}
+
+                <a
+                  href={buildWhatsAppUrl({
+                    branchId: selectedBranch,
+                    frameName: activeFrame.name,
+                    sku: activeFrame.sku,
+                    variantName: activeVariant.name,
+                    lensName: activeLens.name,
+                    intent: "tryon",
+                  })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-hairline bg-paper px-6 py-2.5 text-[14px] font-medium text-primary-ink transition-colors hover:border-primary-ink"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  Tanya Stok via WhatsApp
+                </a>
+              </div>
             </div>
           </div>
         </div>
