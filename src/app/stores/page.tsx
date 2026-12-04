@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { Search, MapPin, Clock, MessageCircle, ExternalLink } from "lucide-react";
 import {
   BRANCHES,
@@ -8,6 +9,15 @@ import {
   type BranchCountry,
 } from "@/data/frames";
 import SiteHeader from "@/components/layout/SiteHeader";
+
+const StoreMap = dynamic(() => import("@/components/stores/StoreMap"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-full min-h-[360px] items-center justify-center bg-canvas text-[13px] text-mid-gray">
+      Memuat peta lokasi gerai Rann Optik...
+    </div>
+  ),
+});
 
 const COUNTRIES: ("all" | BranchCountry)[] = [
   "all",
@@ -44,22 +54,18 @@ export default function StoresPage() {
   const selectedBranch =
     BRANCHES.find((b) => b.id === selectedBranchId) ?? BRANCHES[0];
 
-  const embedSrc = `https://maps.google.com/maps?q=${selectedBranch.mapEmbedQuery}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
-
   return (
     <div className="min-h-screen bg-paper text-primary-ink">
       <SiteHeader />
 
       {/* Split Map + Multi-Country Store Directory */}
       <main className="grid min-h-[calc(100vh-100px)] w-full grid-cols-1 lg:grid-cols-12">
-        {/* Left 55%: Interactive Embedded Google Maps */}
-        <div className="relative min-h-[340px] bg-canvas lg:col-span-7 lg:min-h-[680px]">
-          <iframe
-            title={`Peta lokasi ${selectedBranch.name}`}
-            src={embedSrc}
-            className="h-full w-full border-0"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
+        {/* Left 55%: Interactive Map with Branded Rann Optik Logo Pins */}
+        <div className="relative min-h-[360px] bg-canvas lg:col-span-7 lg:min-h-[680px]">
+          <StoreMap
+            branches={visibleBranches}
+            selectedBranchId={selectedBranch.id}
+            onSelectBranch={(id) => setSelectedBranchId(id)}
           />
         </div>
 
