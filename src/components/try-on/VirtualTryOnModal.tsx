@@ -42,6 +42,10 @@ interface FacePose {
   outerEyeSpanPx: number;
   roll: number;
   yaw: number;
+  leftEarX: number;
+  leftEarY: number;
+  rightEarX: number;
+  rightEarY: number;
   faceWidthMm: number;
   detectedFaceShape: FaceShape;
 }
@@ -140,6 +144,10 @@ export default function VirtualTryOnModal({
     outerEyeSpanPx: number;
     roll: number;
     yaw: number;
+    leftEarX: number;
+    leftEarY: number;
+    rightEarX: number;
+    rightEarY: number;
   } | null>(null);
 
   useEffect(() => {
@@ -170,7 +178,7 @@ export default function VirtualTryOnModal({
   const activeLens =
     LENS_OPTIONS.find((l) => l.id === lensType) ?? LENS_OPTIONS[0];
 
-  // Draw the real photorealistic glasses with optical-center alignment & safety clearance
+  // Draw realistic 3D perspective side temples + intact photorealistic front frame
   const drawRealGlassesOnFace = useCallback(
     (
       ctx: CanvasRenderingContext2D,
@@ -181,14 +189,16 @@ export default function VirtualTryOnModal({
         outerEyeSpanPx: number;
         roll: number;
         yaw: number;
+        leftEarX: number;
+        leftEarY: number;
+        rightEarX: number;
+        rightEarY: number;
       },
       frame: EyewearFrame
     ) => {
       const overlay = overlayCanvasRef.current;
       if (!overlay) return;
 
-      // Fixed physical millimeter sizing (locked to frame.totalWidthMm)
-      // with optical safety floor so outer rims always clear both eye corners cleanly.
       const calibratedWidth = frame.totalWidthMm * pose.pxPerMm;
       const minClearanceWidth = pose.outerEyeSpanPx * 1.42;
       const gWidth = Math.max(calibratedWidth, minClearanceWidth);
@@ -196,18 +206,67 @@ export default function VirtualTryOnModal({
       const gHeight = gWidth * aspect;
       const yawScaleX = Math.max(0.86, Math.cos(pose.yaw * 0.65));
 
+      const centerX = pose.x;
+      const centerY = pose.y + gHeight * 0.03;
+      const halfFrontW = (gWidth * yawScaleX) * 0.47;
+      const hingeOffsetY = -gHeight * 0.14;
+
+      // Compute world coordinates of left & right hinges after rotation
+      const cosR = Math.cos(pose.roll);
+      const sinR = Math.sin(pose.roll);
+      const leftHingeX = centerX + (-halfFrontW * cosR - hingeOffsetY * sinR);
+      const leftHingeY = centerY + (-halfFrontW * sinR + hingeOffsetY * cosR);
+      const rightHingeX = centerX + (halfFrontW * cosR - hingeOffsetY * sinR);
+      const rightHingeY = centerY + (halfFrontW * sinR + hingeOffsetY * cosR);
+
+      // Draw perspective side temples connecting hinges back toward left & right ears
+      // Drawn behind the front frame so turning the head looks 3D and realistic
+      const templeColor = frame.variants[0]?.frameHex ?? "#181a1d";
+      const templeThickness = Math.max(3, gHeight * 0.065);
       ctx.save();
-      ctx.translate(pose.x, pose.y + gHeight * 0.03);
+      ctx.strokeStyle = templeColor;
+      ctx.lineWidth = templeThickness;
+      ctx.lineCap = "round";
+      ctx.globalAlpha = 0.88;
+
+      // Left temple (more visible when turning right)
+      if (pose.leftEarX < leftHingeX + gWidth * 0.06) {
+        ctx.beginPath();
+        ctx.moveTo(leftHingeX, leftHingeY);
+        ctx.quadraticCurveTo(
+          (leftHingeX + pose.leftEarX) / 2,
+          (leftHingeY + pose.leftEarY) / 2 - gHeight * 0.04,
+          pose.leftEarX,
+          pose.leftEarY
+        );
+        ctx.stroke();
+      }
+
+      // Right temple (more visible when turning left)
+      if (pose.rightEarX > rightHingeX - gWidth * 0.06) {
+        ctx.beginPath();
+        ctx.moveTo(rightHingeX, rightHingeY);
+        ctx.quadraticCurveTo(
+          (rightHingeX + pose.rightEarX) / 2,
+          (rightHingeY + pose.rightEarY) / 2 - gHeight * 0.04,
+          pose.rightEarX,
+          pose.rightEarY
+        );
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Draw intact photorealistic front frame over the nose bridge & eyes
+      ctx.save();
+      ctx.translate(centerX, centerY);
       ctx.rotate(pose.roll);
       ctx.scale(yawScaleX, 1);
 
-      // Subtle natural contact shadow on nose bridge & cheeks
       ctx.shadowColor = "rgba(18, 20, 24, 0.24)";
       ctx.shadowBlur = Math.max(6, gWidth * 0.03);
       ctx.shadowOffsetX = pose.yaw * 5;
       ctx.shadowOffsetY = Math.max(3, gHeight * 0.05);
 
-      // Center vertically on the optical lens midline (~48% of cropped frame height)
       ctx.drawImage(overlay, -gWidth / 2, -gHeight * 0.48, gWidth, gHeight);
       ctx.restore();
     },
@@ -473,6 +532,12 @@ export default function VirtualTryOnModal({
                 const zDiff = (lm[454]?.z ?? 0) - (lm[234]?.z ?? 0);
                 const yaw = Math.max(-0.5, Math.min(0.5, zDiff * 2.8));
 
+                // Mirrored ear/temple anchors (left on screen = lm[356] since video is mirrored)
+                const leftEarX = Math.min(templeLX, templeRX);
+                const leftEarY = templeLX < templeRX ? templeLY : templeRY;
+                const rightEarX = Math.max(templeLX, templeRX);
+                const rightEarY = templeLX < templeRX ? templeRY : templeLY;
+
                 // Smooth exponential moving average
                 const prev = smoothedPoseRef.current;
                 if (!prev) {
@@ -483,6 +548,10 @@ export default function VirtualTryOnModal({
                     outerEyeSpanPx,
                     roll,
                     yaw,
+                    leftEarX,
+                    leftEarY,
+                    rightEarX,
+                    rightEarY,
                   };
                 } else {
                   const alpha = 0.32;
@@ -495,6 +564,12 @@ export default function VirtualTryOnModal({
                       (outerEyeSpanPx - prev.outerEyeSpanPx) * alpha,
                     roll: prev.roll + (roll - prev.roll) * alpha,
                     yaw: prev.yaw + (yaw - prev.yaw) * alpha,
+                    leftEarX: prev.leftEarX + (leftEarX - prev.leftEarX) * alpha,
+                    leftEarY: prev.leftEarY + (leftEarY - prev.leftEarY) * alpha,
+                    rightEarX:
+                      prev.rightEarX + (rightEarX - prev.rightEarX) * alpha,
+                    rightEarY:
+                      prev.rightEarY + (rightEarY - prev.rightEarY) * alpha,
                   };
                 }
 
@@ -624,6 +699,11 @@ export default function VirtualTryOnModal({
           const roll = Math.atan2(ry - ly, rx - lx);
           const faceWidthMm = Math.round(templeSpanPx / (pxPerMm || 1));
 
+          const leftEarX = ox + lm[127].x * drawW;
+          const leftEarY = oy + lm[127].y * drawH;
+          const rightEarX = ox + lm[356].x * drawW;
+          const rightEarY = oy + lm[356].y * drawH;
+
           smoothedPoseRef.current = {
             x: anchorX,
             y: anchorY,
@@ -631,6 +711,10 @@ export default function VirtualTryOnModal({
             outerEyeSpanPx,
             roll,
             yaw: 0,
+            leftEarX: Math.min(leftEarX, rightEarX),
+            leftEarY: leftEarX < rightEarX ? leftEarY : rightEarY,
+            rightEarX: Math.max(leftEarX, rightEarX),
+            rightEarY: leftEarX < rightEarX ? rightEarY : leftEarY,
           };
           setFacePose({
             ...smoothedPoseRef.current,
