@@ -534,32 +534,90 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 7. FULL-BLEED FEATURE BANNER (PICK-UP CODE & COURIER TRACKING) */}
-        <section className="relative w-full bg-primary-ink text-paper">
-          <div className="mx-auto flex max-w-[1440px] flex-col justify-between gap-8 px-6 py-16 sm:px-12 sm:py-20 lg:flex-row lg:items-end">
-            <div className="max-w-2xl">
-              <p className="text-[11px] font-semibold tracking-[0.14em] text-paper/70 uppercase">
-                Omnichannel Service • Rann Optik
-              </p>
-              <h2 className="font-apple-display mt-3 text-[30px] font-semibold leading-[1.12] tracking-[0.01em] uppercase sm:text-[42px]">
-                Ambil di gerai dengan kode antrian, atau pantau kurir langsung.
-              </h2>
-              <p className="mt-3 max-w-xl text-[15px] text-paper/80">
-                Pesan online untuk mendapatkan kode pengambilan otomatis seperti{" "}
-                <strong className="text-paper">KR-Grey-001</strong> di seluruh
-                cabang Rann Optik, atau pilih pengiriman kurir dengan pelacakan
-                lokasi real-time.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-6">
-              <button
-                type="button"
-                onClick={() => handleOpenCheckout(FRAMES[0], 1, "bluecromic")}
-                className="editorial-link text-[13px] font-semibold tracking-[0.1em] text-paper uppercase"
-              >
-                Checkout Sekarang
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
+        {/* 7. FULL-BLEED MERCH & CARE EDITORIAL SHOWCASE (USING RANN OPTIK MERCH COLLECTION PHOTO) */}
+        <section className="w-full border-b border-hairline bg-paper">
+          <div className="grid w-full grid-cols-1 lg:grid-cols-12">
+            {/* Left 60%: Full-bleed RANN OPTIK Merch Collection Group Photo */}
+            <Link
+              href="/merch"
+              className="group relative block min-h-[400px] w-full overflow-hidden bg-canvas lg:col-span-7 lg:min-h-[540px]"
+            >
+              <img
+                src="/images/merch/merch-collection.jpg"
+                alt="Koleksi lengkap Merch dan Eyewear Care Rann Optik: Canvas Tote, Prism Case, Soft Pouch, dan Lens Care"
+                width={1024}
+                height={1024}
+                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+              />
+            </Link>
+
+            {/* Right 40%: Merch Story + 4 Quick Product Thumbnails */}
+            <div className="flex flex-col justify-between px-6 py-12 sm:px-12 lg:col-span-5 lg:py-14">
+              <div>
+                <p className="text-[11px] font-semibold tracking-[0.14em] text-mid-gray uppercase">
+                  Merch, Care &amp; E-Gift Card
+                </p>
+                <h2 className="font-apple-display mt-2 text-[28px] font-semibold leading-[1.12] tracking-[0.02em] text-primary-ink uppercase sm:text-[34px]">
+                  Lengkapi gaya &amp; perawatan kacamata Anda.
+                </h2>
+                <p className="mt-3 text-[14px] leading-relaxed text-deep-gray">
+                  Dari Prism Hardcase magnetik, Puffy Soft Pouch, hingga Canvas
+                  Tote Rann Optik. Dirancang untuk menjaga frame favorit Anda
+                  tetap aman dan bersih sepanjang hari.
+                </p>
+
+                <div className="mt-6 grid grid-cols-4 gap-2.5">
+                  {[
+                    {
+                      src: "/images/merch/case-black.jpg",
+                      alt: "Prism Case Matte Black",
+                    },
+                    {
+                      src: "/images/merch/case-graphite.jpg",
+                      alt: "Prism Case Graphite",
+                    },
+                    {
+                      src: "/images/merch/case-champagne.jpg",
+                      alt: "Prism Case Champagne",
+                    },
+                    {
+                      src: "/images/merch/pouch-navy.jpg",
+                      alt: "Puffy Soft Pouch Navy",
+                    },
+                  ].map((thumb) => (
+                    <Link
+                      key={thumb.src}
+                      href="/merch"
+                      className="group/thumb aspect-square overflow-hidden bg-canvas"
+                    >
+                      <img
+                        src={thumb.src}
+                        alt={thumb.alt}
+                        width={200}
+                        height={200}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover/thumb:scale-105"
+                      />
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-8 flex flex-wrap items-center gap-6 border-t border-hairline pt-6">
+                <Link
+                  href="/merch"
+                  className="editorial-link text-[12px] font-semibold tracking-[0.1em] text-primary-ink uppercase"
+                >
+                  Belanja Koleksi Merch
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => handleOpenCheckout(FRAMES[0], 1, "bluecromic")}
+                  className="editorial-link text-[12px] font-semibold tracking-[0.1em] text-mid-gray uppercase hover:text-primary-ink"
+                >
+                  Pick-Up / Kurir Frame
+                </button>
+              </div>
             </div>
           </div>
         </section>

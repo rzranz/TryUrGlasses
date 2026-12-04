@@ -10,78 +10,87 @@ interface MerchItem {
   name: string;
   category: string;
   price: number;
-  accentHex: string;
+  imageUrl: string;
   description: string;
   isNew?: boolean;
 }
 
 const MERCH_ITEMS: MerchItem[] = [
   {
-    id: "jh-prism-black",
+    id: "ro-bundle-complete",
+    name: "Rann Optik Complete Care Bundle",
+    category: "Bundling",
+    price: 249000,
+    imageUrl: "/images/merch/merch-collection.jpg",
+    description:
+      "Paket lengkap Canvas Tote Bag, Prism Hardcase, Soft Pouch, Softlens Kit, dan Lens Care Spray.",
+    isNew: true,
+  },
+  {
+    id: "ro-prism-black",
     name: "Prism Hardcase Matte Black",
     category: "Eyewear Case",
-    price: 75000,
-    accentHex: "#1c1e22",
-    description: "Hardcase lipat magnetik anti-bentur dengan lapisan beludru.",
+    price: 85000,
+    imageUrl: "/images/merch/case-black.jpg",
+    description:
+      "Hardcase lipat magnetik anti-bentur dengan lapisan beludru halus di bagian dalam.",
     isNew: true,
   },
   {
-    id: "jh-prism-slate",
+    id: "ro-prism-graphite",
     name: "Prism Hardcase Graphite",
     category: "Eyewear Case",
-    price: 75000,
-    accentHex: "#6f7780",
-    description: "Desain segitiga minimalis, muat untuk kacamata optik dan sunglasses.",
+    price: 85000,
+    imageUrl: "/images/merch/case-graphite.jpg",
+    description:
+      "Desain prisma minimalis bertekstur linen, muat untuk kacamata optik dan sunglasses.",
   },
   {
-    id: "jh-prism-sand",
+    id: "ro-prism-champagne",
     name: "Prism Hardcase Champagne",
     category: "Eyewear Case",
-    price: 75000,
-    accentHex: "#d6c7ad",
-    description: "Finishing matte hangat dengan engsel magnet kuat.",
+    price: 85000,
+    imageUrl: "/images/merch/case-champagne.jpg",
+    description:
+      "Finishing matte hangat dengan engsel magnet kuat untuk perlindungan harian.",
   },
   {
-    id: "jh-pouch-navy",
-    name: "Puffy Drawstring Pouch Navy",
+    id: "ro-tote-cream",
+    name: "Rann Optik Canvas Tote Cream",
+    category: "Tote Bag",
+    price: 145000,
+    imageUrl: "/images/merch/tote-cream.jpg",
+    description:
+      "Tote bag kanvas tebal dengan strap jacquard RANN OPTIK, muat laptop 14 inci dan hardcase.",
+    isNew: true,
+  },
+  {
+    id: "ro-pouch-navy",
+    name: "Puffy Soft Pouch Navy",
     category: "Soft Pouch",
-    price: 65000,
-    accentHex: "#1d3557",
-    description: "Pouch empuk tahan gores untuk dibawa di tas harian.",
+    price: 75000,
+    imageUrl: "/images/merch/pouch-navy.jpg",
+    description:
+      "Pouch empuk model drawstring tahan gores yang ringkas untuk dibawa di tas harian.",
     isNew: true,
   },
   {
-    id: "ro-antifog-spray",
-    name: "Rann Lens Cleaner & Anti-Fog 60ml",
+    id: "ro-lens-care",
+    name: "Rann Lens Care & Softlens Kit",
     category: "Lens Care",
-    price: 45000,
-    accentHex: "#3a6ea5",
-    description: "Cairan pembersih lensa bebas alkohol, aman untuk coating Blueray & Bluecromic.",
-  },
-  {
-    id: "ro-softlens-kit",
-    name: "Softlens Travel Care Kit",
-    category: "Softlens Center",
-    price: 55000,
-    accentHex: "#495867",
-    description: "Lengkap dengan casing steril, pinset silikon, dan aplikator softlens.",
-    isNew: true,
-  },
-  {
-    id: "ro-egift-250",
-    name: "E-Voucher Rann Optik Rp 250.000",
-    category: "E-Gift Card",
-    price: 250000,
-    accentHex: "#1d1d1f",
-    description: "Dapat ditukar untuk paket frame + lensa atau softlens di seluruh gerai Rann Optik.",
+    price: 95000,
+    imageUrl: "/images/merch/merch-collection.jpg",
+    description:
+      "Cairan pembersih lensa anti-fog 60ml bebas alkohol + casing softlens travel steril.",
   },
   {
     id: "ro-egift-500",
     name: "E-Voucher Rann Optik Rp 500.000",
     category: "E-Gift Card",
     price: 500000,
-    accentHex: "#0071e3",
-    description: "Hadiah praktis tanpa masa berlaku pendek, termasuk cek mata gratis.",
+    imageUrl: "/images/merch/case-champagne.jpg",
+    description:
+      "Dapat ditukar untuk paket frame + lensa atau merch di seluruh gerai Rann Optik.",
   },
 ];
 
@@ -115,14 +124,17 @@ export default function MerchPage() {
             Merch, Care &amp; E-Gift Card
           </h1>
           <p className="mt-2.5 text-[15px] text-mid-gray">
-            Lengkapi perawatan kacamata dan softlens harian Anda dengan case,
-            cairan anti-fog, serta e-voucher resmi Rann Optik.
+            Lengkapi perawatan kacamata dan gaya harian Anda dengan Prism
+            Hardcase, Canvas Tote, Puffy Soft Pouch, serta e-voucher resmi Rann
+            Optik.
           </p>
         </div>
 
         {/* Count & Sort Pills */}
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-4">
-          <span className="text-[13px] text-mid-gray">{items.length} Items</span>
+          <span className="text-[13px] text-mid-gray">
+            {items.length} Items
+          </span>
           <div className="flex flex-wrap items-center gap-2">
             {(
               [
@@ -150,28 +162,25 @@ export default function MerchPage() {
         {/* 4-Column SATURDAYS Merch Grid */}
         <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((item) => (
-            <article key={item.id} className="group flex flex-col justify-between">
+            <article
+              key={item.id}
+              className="group flex flex-col justify-between"
+            >
               <div>
-                {/* Clean Architectural Product Tile */}
-                <div className="relative flex aspect-square w-full flex-col items-center justify-center overflow-hidden bg-canvas p-8 transition-colors group-hover:bg-cool-wash/70">
+                {/* Real Studio Merch Photo Tile */}
+                <div className="relative aspect-square w-full overflow-hidden bg-canvas">
                   {item.isNew && (
-                    <span className="absolute top-3 left-3 bg-paper px-2 py-0.5 text-[10px] font-semibold tracking-[0.06em] text-primary-ink uppercase">
+                    <span className="absolute top-3 left-3 z-10 bg-paper px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.06em] text-primary-ink uppercase">
                       New
                     </span>
                   )}
-
-                  {/* Minimalist 3D-feel Merch Mockup Block */}
-                  <div
-                    className="flex h-24 w-44 flex-col items-center justify-center rounded-[8px] px-4 text-center text-paper transition-transform duration-300 group-hover:scale-105"
-                    style={{ backgroundColor: item.accentHex }}
-                  >
-                    <span className="font-apple-display text-[11px] font-bold tracking-[0.14em] uppercase opacity-90">
-                      RANN OPTIK
-                    </span>
-                    <span className="mt-1 text-[10px] opacity-75">
-                      {item.category}
-                    </span>
-                  </div>
+                  <img
+                    src={item.imageUrl}
+                    alt={item.name}
+                    width={600}
+                    height={600}
+                    className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                  />
                 </div>
 
                 <div className="mt-3.5 flex items-start justify-between gap-2">
