@@ -156,7 +156,7 @@ export default function SiteHeader({
 
       {/* Main Header Bar */}
       <header
-        className={`transition-colors duration-300 ${
+        className={`relative transition-colors duration-300 ${
           scrolled || activeMega
             ? "border-b border-hairline bg-paper/95 backdrop-blur-md"
             : "border-b border-hairline/60 bg-paper"
@@ -168,9 +168,9 @@ export default function SiteHeader({
             <img
               src="/logo-rann-optik.png"
               alt="Logo Rann Optik"
-              width={36}
-              height={36}
-              className="h-9 w-9 object-contain mix-blend-multiply"
+              width={32}
+              height={32}
+              className="h-7 w-7 object-contain mix-blend-multiply sm:h-8 sm:w-8"
             />
             <span className="font-apple-display text-[15px] font-bold tracking-[0.1em] text-primary-ink uppercase">
               RANN OPTIK
@@ -316,9 +316,9 @@ export default function SiteHeader({
           </div>
         </div>
 
-        {/* FULL-WIDTH HOVER MEGA-MENU (SATURDAYS STYLE) */}
+        {/* FULL-WIDTH HOVER MEGA-MENU OVERLAY (ZERO LAYOUT SHIFT) */}
         {activeMega && (
-          <div className="hidden border-t border-hairline bg-paper py-8 lg:block">
+          <div className="hidden lg:block absolute top-full right-0 left-0 z-50 border-t border-b border-hairline bg-paper/98 py-8 backdrop-blur-md">
             <div className="mx-auto max-w-[1280px] px-8">
               <div
                 className={`grid gap-8 ${
@@ -353,9 +353,9 @@ export default function SiteHeader({
           </div>
         )}
 
-        {/* Instant Search Auto-Suggest Bar */}
+        {/* Instant Search Auto-Suggest Overlay (ZERO LAYOUT SHIFT) */}
         {searchOpen && (
-          <div className="border-t border-hairline bg-paper px-4 py-5 sm:px-8">
+          <div className="absolute top-full right-0 left-0 z-50 border-t border-b border-hairline bg-paper/98 px-4 py-5 backdrop-blur-md sm:px-8">
             <div className="mx-auto max-w-[820px]">
               <div className="relative">
                 <Search
