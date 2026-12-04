@@ -1,20 +1,17 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  Menu,
-  X,
   Camera,
   MapPin,
   Clock,
   MessageCircle,
-  Package,
-  Search,
   HelpCircle,
   ShoppingBag,
   SlidersHorizontal,
   ArrowRight,
+  X,
 } from "lucide-react";
 import {
   BRANCHES,
@@ -27,6 +24,7 @@ import {
   type LensTypeId,
   type PackageTier,
 } from "@/data/frames";
+import SiteHeader from "@/components/layout/SiteHeader";
 import FrameCard from "@/components/catalog/FrameCard";
 import LensSimulator from "@/components/catalog/LensSimulator";
 import VirtualTryOnModal from "@/components/try-on/VirtualTryOnModal";
@@ -100,13 +98,6 @@ const SHOPPABLE_LOOKS: ShoppableLook[] = [
 ];
 
 export default function HomePage() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  // Instant Search State
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-
   // Size Guide Helper
   const [sizeHelpOpen, setSizeHelpOpen] = useState(false);
 
@@ -136,25 +127,6 @@ export default function HomePage() {
   );
   const [checkoutLens, setCheckoutLens] = useState<LensTypeId>("bluecromic");
   const [latestOrder, setLatestOrder] = useState<CheckoutOrder | null>(null);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const searchResults = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return FRAMES.slice(0, 4);
-    return FRAMES.filter(
-      (f) =>
-        f.name.toLowerCase().includes(q) ||
-        f.shapeLabel.toLowerCase().includes(q) ||
-        f.material.toLowerCase().includes(q) ||
-        f.faceShapes.some((fs) => fs.toLowerCase().includes(q)) ||
-        f.fitLabel.toLowerCase().includes(q)
-    );
-  }, [searchQuery]);
 
   const eyeglassesList = useMemo(() => {
     return FRAMES.filter((frame) => {
@@ -229,238 +201,16 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-paper text-primary-ink">
-      {/* 1. RISK-REVERSAL TOP BAR */}
-      <div className="bg-primary-ink px-4 py-2 text-center text-[11px] tracking-[0.04em] text-paper uppercase">
-        <span>
-          Gratis cek mata komputerisasi • Garansi penyetelan seumur hidup •
-          Pick-Up MIM &amp; JATOS atau Kirim Kurir
-        </span>
-      </div>
-
-      {/* 2. MINIMAL FULL-WIDTH STICKY HEADER */}
-      <header
-        className={`sticky top-0 z-40 transition-colors duration-300 ${
-          scrolled
-            ? "border-b border-hairline bg-paper/95 backdrop-blur-md"
-            : "border-b border-transparent bg-paper"
-        }`}
-      >
-        <div className="mx-auto flex h-[60px] w-full max-w-[1440px] items-center justify-between px-4 sm:px-8">
-          <Link href="/" className="flex items-center gap-2.5">
-            <img
-              src="/logo-jh-optik.png"
-              alt="Logo JH Optik"
-              width={32}
-              height={32}
-              className="h-8 w-8 object-contain"
-            />
-            <span className="font-apple-display text-[15px] font-bold tracking-[0.1em] text-primary-ink uppercase">
-              JH OPTIK
-            </span>
-          </Link>
-
-          <nav
-            aria-label="Navigasi utama"
-            className="hidden items-center gap-8 lg:flex"
-          >
-            <a
-              href="#eyeglasses"
-              className="text-[12px] font-medium tracking-[0.06em] text-deep-gray uppercase transition-colors hover:text-primary-ink"
-            >
-              Eyeglasses
-            </a>
-            <a
-              href="#sunglasses"
-              className="text-[12px] font-medium tracking-[0.06em] text-deep-gray uppercase transition-colors hover:text-primary-ink"
-            >
-              Sunglasses
-            </a>
-            <a
-              href="#panduan-lensa"
-              className="inline-flex items-center gap-1.5 text-[12px] font-medium tracking-[0.06em] text-deep-gray uppercase transition-colors hover:text-primary-ink"
-            >
-              <span>Blue Light</span>
-              <span className="text-[9px] font-bold text-ember">NEW</span>
-            </a>
-            <a
-              href="#style-guide"
-              className="text-[12px] font-medium tracking-[0.06em] text-deep-gray uppercase transition-colors hover:text-primary-ink"
-            >
-              Style Guide
-            </a>
-            <a
-              href="#cabang"
-              className="text-[12px] font-medium tracking-[0.06em] text-deep-gray uppercase transition-colors hover:text-primary-ink"
-            >
-              Store Locations
-            </a>
-          </nav>
-
-          <div className="flex items-center gap-1.5 sm:gap-2.5">
-            <button
-              type="button"
-              onClick={() => setSearchOpen((v) => !v)}
-              aria-label="Cari model kacamata"
-              aria-expanded={searchOpen}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-primary-ink transition-colors hover:bg-canvas"
-            >
-              <Search className="h-4 w-4" aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              onClick={handleOpenOrderTracker}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-hairline px-3.5 py-1 text-[11px] font-semibold tracking-[0.04em] text-primary-ink uppercase transition-colors hover:border-primary-ink"
-            >
-              <Package className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">
-                {latestOrder
-                  ? latestOrder.pickupCode ?? latestOrder.trackingCode
-                  : "Pick-Up / Lacak"}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleOpenTryOn(FRAMES[0], "camera")}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-primary-ink px-4 py-1 text-[11px] font-semibold tracking-[0.04em] text-paper uppercase transition-opacity hover:opacity-90"
-            >
-              <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Try-On</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
-              aria-expanded={menuOpen}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-primary-ink hover:bg-canvas lg:hidden"
-            >
-              {menuOpen ? (
-                <X className="h-5 w-5" aria-hidden="true" />
-              ) : (
-                <Menu className="h-5 w-5" aria-hidden="true" />
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Instant Search Auto-Suggest Bar */}
-        {searchOpen && (
-          <div className="border-t border-hairline bg-paper px-4 py-5 sm:px-8">
-            <div className="mx-auto max-w-[820px]">
-              <div className="relative">
-                <Search
-                  className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-mid-gray"
-                  aria-hidden="true"
-                />
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Cari nama frame (Kama, Arka, Solis), bentuk (Round, Square), atau material (Titanium)..."
-                  autoFocus
-                  className="w-full border-b border-primary-ink bg-transparent py-2.5 pr-10 pl-11 text-[14px] text-primary-ink focus:outline-none"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery("")}
-                    aria-label="Hapus pencarian"
-                    className="absolute top-1/2 right-2 -translate-y-1/2 p-1 text-mid-gray hover:text-primary-ink"
-                  >
-                    <X className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-
-              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {searchResults.length > 0 ? (
-                  searchResults.map((item) => (
-                    <Link
-                      key={item.id}
-                      href={`/produk/${item.id}`}
-                      onClick={() => setSearchOpen(false)}
-                      className="flex items-center gap-3 bg-canvas/50 p-3 transition-colors hover:bg-canvas"
-                    >
-                      <img
-                        src={item.imageUrl}
-                        alt={item.name}
-                        width={64}
-                        height={40}
-                        className="h-10 w-16 object-contain mix-blend-multiply"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-[13px] font-semibold text-primary-ink uppercase">
-                          {item.name}
-                        </p>
-                        <p className="text-[12px] text-mid-gray">
-                          {item.fitLabel} ({item.totalWidthMm} mm) •{" "}
-                          {formatIDR(item.price)}
-                        </p>
-                      </div>
-                      <ArrowRight
-                        className="h-4 w-4 shrink-0 text-mid-gray"
-                        aria-hidden="true"
-                      />
-                    </Link>
-                  ))
-                ) : (
-                  <p className="col-span-2 py-3 text-center text-[13px] text-mid-gray">
-                    Tidak ditemukan frame untuk &ldquo;{searchQuery}&rdquo;.
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Mobile Drawer */}
-        {menuOpen && (
-          <nav
-            aria-label="Navigasi mobile"
-            className="border-t border-hairline bg-paper px-5 py-5 lg:hidden"
-          >
-            <div className="flex flex-col gap-3.5 text-[14px] font-medium uppercase tracking-[0.05em]">
-              <a
-                href="#eyeglasses"
-                onClick={() => setMenuOpen(false)}
-                className="py-1 text-primary-ink"
-              >
-                Eyeglasses
-              </a>
-              <a
-                href="#sunglasses"
-                onClick={() => setMenuOpen(false)}
-                className="py-1 text-primary-ink"
-              >
-                Sunglasses
-              </a>
-              <a
-                href="#style-guide"
-                onClick={() => setMenuOpen(false)}
-                className="py-1 text-primary-ink"
-              >
-                Style Guide
-              </a>
-              <a
-                href="#panduan-lensa"
-                onClick={() => setMenuOpen(false)}
-                className="py-1 text-primary-ink"
-              >
-                Blue Light &amp; Lensa
-              </a>
-              <a
-                href="#cabang"
-                onClick={() => setMenuOpen(false)}
-                className="py-1 text-primary-ink"
-              >
-                Store Locations
-              </a>
-            </div>
-          </nav>
-        )}
-      </header>
+      {/* SHARED GLOBAL HEADER WITH HOVER MEGA-MENU */}
+      <SiteHeader
+        onOpenTryOn={(f) => handleOpenTryOn(f ?? FRAMES[0], "camera")}
+        onOpenOrderTracker={handleOpenOrderTracker}
+        orderBadgeText={
+          latestOrder
+            ? latestOrder.pickupCode ?? latestOrder.trackingCode ?? null
+            : null
+        }
+      />
 
       <main>
         {/* 3. FULL-BLEED EDGE-TO-EDGE CAMPAIGN HERO (100vw, bottom-left editorial typography) */}

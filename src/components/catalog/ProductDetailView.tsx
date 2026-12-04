@@ -19,6 +19,7 @@ import {
   type EyewearFrame,
   type LensTypeId,
 } from "@/data/frames";
+import SiteHeader from "@/components/layout/SiteHeader";
 import RealPhoto3DShowcase from "@/components/viewer/RealPhoto3DShowcase";
 import VirtualTryOnModal from "@/components/try-on/VirtualTryOnModal";
 import CheckoutModal, {
@@ -56,74 +57,17 @@ export default function ProductDetailView({ frame }: ProductDetailViewProps) {
 
   return (
     <div className="min-h-screen bg-paper text-primary-ink">
-      {/* Minimal Sticky Header */}
-      <header className="sticky top-0 z-40 border-b border-hairline bg-paper">
-        <div className="mx-auto flex h-[64px] max-w-[1280px] items-center justify-between px-4 sm:px-8">
-          <Link href="/" className="flex items-center gap-2.5">
-            <img
-              src="/logo-jh-optik.png"
-              alt="Logo JH Optik"
-              width={34}
-              height={34}
-              className="h-8 w-8 object-contain"
-            />
-            <span className="font-apple-display text-[16px] font-bold tracking-[0.04em] text-primary-ink uppercase">
-              JH OPTIK
-            </span>
-          </Link>
-
-          <nav
-            aria-label="Navigasi produk"
-            className="hidden items-center gap-7 md:flex"
-          >
-            <Link
-              href="/#eyeglasses"
-              className="text-[13px] font-medium text-deep-gray hover:text-primary-ink"
-            >
-              Eyeglasses
-            </Link>
-            <Link
-              href="/#sunglasses"
-              className="text-[13px] font-medium text-deep-gray hover:text-primary-ink"
-            >
-              Sunglasses
-            </Link>
-            <Link
-              href="/#panduan-lensa"
-              className="text-[13px] font-medium text-deep-gray hover:text-primary-ink"
-            >
-              Panduan Lensa
-            </Link>
-            <Link
-              href="/#cabang"
-              className="text-[13px] font-medium text-deep-gray hover:text-primary-ink"
-            >
-              Gerai
-            </Link>
-          </nav>
-
-          <div className="flex items-center gap-2">
-            {latestOrder && (
-              <button
-                type="button"
-                onClick={() => setCheckoutOpen(true)}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-hairline bg-paper px-3.5 py-1.5 text-[12px] font-medium text-primary-ink hover:border-primary-ink"
-              >
-                <Package className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{latestOrder.pickupCode ?? latestOrder.trackingCode}</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setTryOnOpen(true)}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-primary-ink px-4 py-1.5 text-[12px] font-medium text-paper hover:opacity-90"
-            >
-              <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Try-On AR</span>
-            </button>
-          </div>
-        </div>
-      </header>
+      <SiteHeader
+        onOpenTryOn={() => setTryOnOpen(true)}
+        onOpenOrderTracker={
+          latestOrder ? () => setCheckoutOpen(true) : undefined
+        }
+        orderBadgeText={
+          latestOrder
+            ? latestOrder.pickupCode ?? latestOrder.trackingCode ?? null
+            : null
+        }
+      />
 
       <main className="mx-auto max-w-[1280px] px-4 py-8 sm:px-8 sm:py-12">
         {/* Breadcrumb */}
