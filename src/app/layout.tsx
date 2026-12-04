@@ -10,9 +10,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "JH Optik: Kacamata dan Softlens Center | Virtual Try-On",
+  title: "Rann Optik: Modern Eyewear & Virtual Try-On Studio",
   description:
-    "JH Optik (JH Moriska): Solusi penglihatan akurat dengan pilihan frame Asian Fit, harga paket jujur, Virtual Try-On kalibrasi milimeter, dan pemeriksaan mata gratis di MIM Bandung dan JATOS.",
+    "Rann Optik: Solusi penglihatan modern dengan pilihan frame Asian Fit, harga paket transparan, Virtual Try-On kalibrasi milimeter, 3D WebGL 360°, dan gerai di berbagai kota & negara.",
 };
 
 export default function RootLayout({

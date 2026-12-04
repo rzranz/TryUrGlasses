@@ -18,6 +18,8 @@ export type LensTypeId =
   | "bluecromic"
   | "progressive";
 
+export type BranchCountry = "Indonesia" | "Singapore" | "Malaysia" | "Japan";
+
 export interface FrameVariant {
   id: string;
   name: string;
@@ -71,7 +73,9 @@ export interface LensOption {
 }
 
 export interface StoreBranch {
-  id: "mim" | "jatos";
+  id: string;
+  country: BranchCountry;
+  city: string;
   name: string;
   shortName: string;
   address: string;
@@ -79,6 +83,7 @@ export interface StoreBranch {
   phone: string;
   whatsappNumber: string;
   mapsUrl: string;
+  mapEmbedQuery: string;
   highlights: string[];
 }
 
@@ -90,7 +95,7 @@ export const LENS_OPTIONS: LensOption[] = [
     extraPrice: 0,
     tagline: "Jernih dan ringan untuk pemakaian harian",
     description:
-      "Lensa Single Vision dengan lapisan multi-coating anti-silau standar. Sudah termasuk dalam paket dasar frame JH Optik.",
+      "Lensa Single Vision dengan lapisan multi-coating anti-silau standar. Sudah termasuk dalam paket dasar frame Rann Optik.",
     bestFor: "Aktivitas santai dan membaca buku",
     uvProtection: "UV 380",
     blueLightBlock: "15%",
@@ -167,8 +172,8 @@ export const LENS_OPTIONS: LensOption[] = [
 
 export const FRAMES: EyewearFrame[] = [
   {
-    id: "jh-01-kama-round",
-    sku: "JH-01",
+    id: "ro-01-kama-round",
+    sku: "RO-01",
     name: "Kama Round",
     tagline: "Siluet bulat beta-titanium 11 gram dengan Asian Fit nosepad",
     category: "eyeglasses",
@@ -216,8 +221,8 @@ export const FRAMES: EyewearFrame[] = [
       "Frame bulat tipis dari beta-titanium yang lentur dan tidak menekan pelipis. Dirancang dengan bantalan hidung ergonomis untuk profil wajah Asia serta melembutkan garis rahang tegas.",
   },
   {
-    id: "jh-02-arka-square",
-    sku: "JH-02",
+    id: "ro-02-arka-square",
+    sku: "RO-02",
     name: "Arka Square",
     tagline: "Acetate tegas dengan engsel pegas untuk pemakaian seharian",
     category: "eyeglasses",
@@ -265,8 +270,8 @@ export const FRAMES: EyewearFrame[] = [
       "Garis persegi proporsional yang memberi struktur seimbang pada wajah bulat dan oval. Dilengkapi engsel pegas ergonomis agar tetap nyaman dipakai bekerja lebih dari 8 jam.",
   },
   {
-    id: "jh-03-vela-cateye",
-    sku: "JH-03",
+    id: "ro-03-vela-cateye",
+    sku: "RO-03",
     name: "Vela Cat-Eye",
     tagline: "Acetate tortoise beraksen sudut naik halus yang elegan",
     category: "eyeglasses",
@@ -314,8 +319,8 @@ export const FRAMES: EyewearFrame[] = [
       "Siluet cat-eye modern yang tetap rapi untuk lingkungan kantor maupun kuliah. Membantu menyeimbangkan area pipi dan menonjolkan tulang pipi secara natural.",
   },
   {
-    id: "jh-04-aero-aviator",
-    sku: "JH-04",
+    id: "ro-04-aero-aviator",
+    sku: "RO-04",
     name: "Aero Aviator",
     tagline: "Double-bridge satin gold berbidang lensa luas untuk Progressive",
     category: "eyeglasses",
@@ -363,8 +368,8 @@ export const FRAMES: EyewearFrame[] = [
       "Bidang lensa yang lega membuat Aero Aviator sangat nyaman dipadukan dengan lensa Bluecromic maupun Progressive. Bobot ringan dengan rangka logam anti-karat.",
   },
   {
-    id: "jh-05-luma-crystal",
-    sku: "JH-05",
+    id: "ro-05-luma-crystal",
+    sku: "RO-05",
     name: "Luma Crystal",
     tagline: "Acetate transparan grey-clear ringan untuk tampilan bersih",
     category: "eyeglasses",
@@ -405,8 +410,8 @@ export const FRAMES: EyewearFrame[] = [
       "Bingkai acetate transparan abu-abu jernih yang tidak menutupi ekspresi wajah. Sangat ringan dan cocok untuk pemakaian kuliah maupun kerja harian.",
   },
   {
-    id: "jh-06-hexa-silver",
-    sku: "JH-06",
+    id: "ro-06-hexa-silver",
+    sku: "RO-06",
     name: "Hexa Silver",
     tagline: "Poligonal titanium tipis berkarakter modern",
     category: "eyeglasses",
@@ -447,8 +452,8 @@ export const FRAMES: EyewearFrame[] = [
       "Siluet heksagonal tipis berbahan titanium yang tahan korosi dan ramah kulit sensitif. Memberi definisi sudut tegas tanpa bobot berlebih.",
   },
   {
-    id: "jh-07-solis-polarized",
-    sku: "JH-07",
+    id: "ro-07-solis-polarized",
+    sku: "RO-07",
     name: "Solis Polarized",
     tagline: "Sunglasses matte black UV400 Polarized untuk berkendara dan outdoor",
     category: "sunglasses",
@@ -493,35 +498,111 @@ export const FRAMES: EyewearFrame[] = [
 
 export const BRANCHES: StoreBranch[] = [
   {
-    id: "mim",
-    name: "JH Optik Metro Indah Mall (MIM)",
-    shortName: "MIM Bandung",
-    address:
-      "Metro Indah Mall (MIM), Lantai GF Blok A-18, Jl. Soekarno Hatta No. 590, Buahbatu, Bandung",
-    hours: "Setiap Hari, 10.00 - 21.00 WIB",
-    phone: "0812-2345-8810",
-    whatsappNumber: "6281223458810",
-    mapsUrl: "https://maps.google.com/?q=Metro+Indah+Mall+Bandung",
+    id: "jkt",
+    country: "Indonesia",
+    city: "Jakarta Selatan",
+    name: "Rann Optik Senayan Gallery",
+    shortName: "Jakarta Senayan",
+    address: "Senayan District Lt. GF Unit 12, Jl. Asia Afrika, Jakarta Selatan",
+    hours: "Setiap Hari, 10.00 - 22.00 WIB",
+    phone: "+62 812-0000-1001",
+    whatsappNumber: "6281200001001",
+    mapsUrl: "https://maps.google.com/?q=Senayan+Jakarta",
+    mapEmbedQuery: "Senayan+Jakarta",
     highlights: [
-      "Cek mata komputerisasi dan subjektif gratis",
-      "Garansi penyetelan frame dan cuci ultrasonic",
-      "Lensa Single Vision siap pakai 30 menit",
+      "Cek mata komputerisasi gratis",
+      "Optical Bar & Express Fitting 30 menit",
+      "Garansi penyetelan & cuci ultrasonic",
     ],
   },
   {
-    id: "jatos",
-    name: "JH Optik Jatinangor Town Square (JATOS)",
-    shortName: "JATOS Sumedang",
-    address:
-      "Jatinangor Town Square (JATOS), Lantai LG Blok B-09, Jl. Raya Jatinangor No. 150, Cikeruh, Sumedang",
+    id: "bdg",
+    country: "Indonesia",
+    city: "Bandung",
+    name: "Rann Optik Braga Flagship",
+    shortName: "Bandung Braga",
+    address: "Jl. Braga No. 88, Sumur Bandung, Kota Bandung, Jawa Barat",
     hours: "Setiap Hari, 10.00 - 21.00 WIB",
-    phone: "0812-2345-8820",
-    whatsappNumber: "6281223458820",
-    mapsUrl: "https://maps.google.com/?q=Jatinangor+Town+Square",
+    phone: "+62 812-0000-1002",
+    whatsappNumber: "6281200001002",
+    mapsUrl: "https://maps.google.com/?q=Jalan+Braga+Bandung",
+    mapEmbedQuery: "Jalan+Braga+Bandung",
     highlights: [
-      "Paket khusus pelajar dan mahasiswa",
-      "Konsultasi langsung dengan Refraksionis Optisien",
-      "Pilihan lengkap lensa Blueray dan Bluecromic",
+      "Paket khusus pelajar & mahasiswa",
+      "Konsultasi Refraksionis Optisien",
+      "Pick-Up antrian cepat via kode",
+    ],
+  },
+  {
+    id: "sby",
+    country: "Indonesia",
+    city: "Surabaya",
+    name: "Rann Optik Tunjungan Studio",
+    shortName: "Surabaya Tunjungan",
+    address: "Tunjungan Boulevard Lt. 1 Blok C-04, Genteng, Surabaya",
+    hours: "Setiap Hari, 10.00 - 22.00 WIB",
+    phone: "+62 812-0000-1003",
+    whatsappNumber: "6281200001003",
+    mapsUrl: "https://maps.google.com/?q=Tunjungan+Surabaya",
+    mapEmbedQuery: "Tunjungan+Surabaya",
+    highlights: [
+      "Koleksi lengkap Titanium & Acetate",
+      "Cek mata komputerisasi gratis",
+      "Layanan servis frame seumur hidup",
+    ],
+  },
+  {
+    id: "sg",
+    country: "Singapore",
+    city: "Orchard",
+    name: "Rann Optik Orchard Atelier",
+    shortName: "Singapore Orchard",
+    address: "313 Orchard Road, #02-14, Singapore 238895",
+    hours: "Daily, 10.00 - 21.30 SGT",
+    phone: "+65 6000 1004",
+    whatsappNumber: "6560001004",
+    mapsUrl: "https://maps.google.com/?q=Orchard+Road+Singapore",
+    mapEmbedQuery: "Orchard+Road+Singapore",
+    highlights: [
+      "Complimentary digital eye exam",
+      "Same-day single vision lens lab",
+      "Asian Fit titanium specialist",
+    ],
+  },
+  {
+    id: "my",
+    country: "Malaysia",
+    city: "Kuala Lumpur",
+    name: "Rann Optik Bukit Bintang Lounge",
+    shortName: "KL Bukit Bintang",
+    address: "168 Jalan Bukit Bintang, Level 2 Lot 2.18, 55100 Kuala Lumpur",
+    hours: "Daily, 10.00 - 22.00 MYT",
+    phone: "+60 3-0000 1005",
+    whatsappNumber: "60300001005",
+    mapsUrl: "https://maps.google.com/?q=Bukit+Bintang+Kuala+Lumpur",
+    mapEmbedQuery: "Bukit+Bintang+Kuala+Lumpur",
+    highlights: [
+      "Walk-in refraction check",
+      "Bluecromic & Progressive fitting",
+      "Lifetime ultrasonic cleaning",
+    ],
+  },
+  {
+    id: "jp",
+    country: "Japan",
+    city: "Tokyo",
+    name: "Rann Optik Shibuya Lab",
+    shortName: "Tokyo Shibuya",
+    address: "1-23-10 Jinnan, Shibuya-ku, Tokyo 150-0041, Japan",
+    hours: "Daily, 11.00 - 20.30 JST",
+    phone: "+81 3-0000-1006",
+    whatsappNumber: "81300001006",
+    mapsUrl: "https://maps.google.com/?q=Shibuya+Tokyo",
+    mapEmbedQuery: "Shibuya+Tokyo",
+    highlights: [
+      "Japanese Beta-Titanium craftsmanship",
+      "Precision optometry & lens lab",
+      "Global warranty support",
     ],
   },
 ];
@@ -535,7 +616,7 @@ export function formatIDR(amount: number): string {
 }
 
 export function buildWhatsAppUrl(params: {
-  branchId: "mim" | "jatos";
+  branchId: string;
   frameName?: string;
   sku?: string;
   variantName?: string;
@@ -545,16 +626,16 @@ export function buildWhatsAppUrl(params: {
   const branch =
     BRANCHES.find((b) => b.id === params.branchId) ?? BRANCHES[0];
 
-  let text = `Halo Admin JH Optik ${branch.shortName}, `;
+  let text = `Halo Admin Rann Optik ${branch.shortName}, `;
   if (params.intent === "booking") {
     text += `saya ingin booking jadwal cek mata gratis dan konsultasi frame hari ini.`;
   } else if (params.frameName) {
     text += `saya baru mencoba frame ${params.sku ? `[${params.sku}] ` : ""}${params.frameName}`;
     if (params.variantName) text += ` warna ${params.variantName}`;
     if (params.lensName) text += ` dengan opsi ${params.lensName}`;
-    text += ` di website JH Optik. Apakah stoknya tersedia untuk cek mata hari ini?`;
+    text += ` di website Rann Optik. Apakah stoknya tersedia untuk cek mata hari ini?`;
   } else {
-    text += `saya ingin bertanya mengenai rekomendasi frame dan paket lensa JH Optik.`;
+    text += `saya ingin bertanya mengenai rekomendasi frame dan paket lensa Rann Optik.`;
   }
 
   return `https://wa.me/${branch.whatsappNumber}?text=${encodeURIComponent(text)}`;
