@@ -1,4 +1,11 @@
-export type FrameShape = "round" | "square" | "cat-eye" | "aviator";
+export type FrameShape =
+  | "round"
+  | "square"
+  | "cat-eye"
+  | "aviator"
+  | "oval"
+  | "geometric"
+  | "sunglasses";
 
 export type FaceShape = "Bulat" | "Oval" | "Kotak" | "Diamond";
 
@@ -24,6 +31,8 @@ export interface EyewearFrame {
   sku: string;
   name: string;
   tagline: string;
+  category: "eyeglasses" | "sunglasses";
+  isSunglasses?: boolean;
   shape: FrameShape;
   shapeLabel: string;
   imageUrl: string;
@@ -162,6 +171,7 @@ export const FRAMES: EyewearFrame[] = [
     sku: "JH-01",
     name: "Kama Round",
     tagline: "Siluet bulat beta-titanium 11 gram dengan Asian Fit nosepad",
+    category: "eyeglasses",
     shape: "round",
     shapeLabel: "Round",
     imageUrl: "/images/frame-round.jpg",
@@ -180,17 +190,17 @@ export const FRAMES: EyewearFrame[] = [
     material: "Beta-Titanium Ringan, Nosepad Silikon Medis",
     variants: [
       {
-        id: "carbon",
+        id: "black",
         name: "Matte Black",
         frameHex: "#181a1d",
         accentHex: "#4d565e",
         materialType: "matte",
       },
       {
-        id: "silver",
-        name: "Brushed Silver",
-        frameHex: "#9aa3ab",
-        accentHex: "#dce3e8",
+        id: "grey",
+        name: "Graphite Grey",
+        frameHex: "#5b6268",
+        accentHex: "#9aa3ab",
         materialType: "metallic",
       },
       {
@@ -210,6 +220,7 @@ export const FRAMES: EyewearFrame[] = [
     sku: "JH-02",
     name: "Arka Square",
     tagline: "Acetate tegas dengan engsel pegas untuk pemakaian seharian",
+    category: "eyeglasses",
     shape: "square",
     shapeLabel: "Square",
     imageUrl: "/images/frame-square.jpg",
@@ -228,21 +239,21 @@ export const FRAMES: EyewearFrame[] = [
     material: "Cellulose Acetate, Engsel Pegas Stainless",
     variants: [
       {
-        id: "onyx",
+        id: "black",
         name: "Glossy Black",
         frameHex: "#111316",
         accentHex: "#c8ced4",
         materialType: "glossy",
       },
       {
-        id: "tortoise",
+        id: "espresso",
         name: "Dark Espresso",
         frameHex: "#4a2c18",
         accentHex: "#8c5730",
         materialType: "glossy",
       },
       {
-        id: "crystal",
+        id: "smoke",
         name: "Clear Smoke",
         frameHex: "#8d9aa3",
         accentHex: "#c9d4db",
@@ -258,6 +269,7 @@ export const FRAMES: EyewearFrame[] = [
     sku: "JH-03",
     name: "Vela Cat-Eye",
     tagline: "Acetate tortoise beraksen sudut naik halus yang elegan",
+    category: "eyeglasses",
     shape: "cat-eye",
     shapeLabel: "Cat-Eye",
     imageUrl: "/images/frame-cateye.jpg",
@@ -283,7 +295,7 @@ export const FRAMES: EyewearFrame[] = [
         materialType: "glossy",
       },
       {
-        id: "ink",
+        id: "black",
         name: "Carbon Black",
         frameHex: "#16181b",
         accentHex: "#6e767d",
@@ -291,7 +303,7 @@ export const FRAMES: EyewearFrame[] = [
       },
       {
         id: "sand",
-        name: "Warm Crystal",
+        name: "Warm Sand",
         frameHex: "#b8a898",
         accentHex: "#dfd5c9",
         materialType: "crystal",
@@ -306,6 +318,7 @@ export const FRAMES: EyewearFrame[] = [
     sku: "JH-04",
     name: "Aero Aviator",
     tagline: "Double-bridge satin gold berbidang lensa luas untuk Progressive",
+    category: "eyeglasses",
     shape: "aviator",
     shapeLabel: "Aviator",
     imageUrl: "/images/frame-aviator.jpg",
@@ -332,7 +345,7 @@ export const FRAMES: EyewearFrame[] = [
       },
       {
         id: "gunmetal",
-        name: "Gunmetal Gray",
+        name: "Gunmetal Grey",
         frameHex: "#3b4248",
         accentHex: "#717c85",
         materialType: "metallic",
@@ -348,6 +361,133 @@ export const FRAMES: EyewearFrame[] = [
     inStock: true,
     description:
       "Bidang lensa yang lega membuat Aero Aviator sangat nyaman dipadukan dengan lensa Bluecromic maupun Progressive. Bobot ringan dengan rangka logam anti-karat.",
+  },
+  {
+    id: "jh-05-luma-crystal",
+    sku: "JH-05",
+    name: "Luma Crystal",
+    tagline: "Acetate transparan grey-clear ringan untuk tampilan bersih",
+    category: "eyeglasses",
+    shape: "oval",
+    shapeLabel: "Crystal",
+    imageUrl: "/images/frame-crystal.jpg",
+    price: 315000,
+    packageTier: "pelajar",
+    packageLabel: "Paket Pelajar",
+    faceShapes: ["Kotak", "Diamond", "Oval"],
+    totalWidthMm: 135,
+    fitLabel: "Medium",
+    dimensions: {
+      lensWidth: 50,
+      bridge: 19,
+      temple: 144,
+      weightGrams: 15,
+    },
+    material: "Crystal Cellulose Acetate, Silver Core Wire",
+    variants: [
+      {
+        id: "grey",
+        name: "Crystal Grey",
+        frameHex: "#8d969e",
+        accentHex: "#d5dce2",
+        materialType: "crystal",
+      },
+      {
+        id: "clear",
+        name: "Frost Clear",
+        frameHex: "#c6ced4",
+        accentHex: "#eef2f5",
+        materialType: "crystal",
+      },
+    ],
+    inStock: true,
+    description:
+      "Bingkai acetate transparan abu-abu jernih yang tidak menutupi ekspresi wajah. Sangat ringan dan cocok untuk pemakaian kuliah maupun kerja harian.",
+  },
+  {
+    id: "jh-06-hexa-silver",
+    sku: "JH-06",
+    name: "Hexa Silver",
+    tagline: "Poligonal titanium tipis berkarakter modern",
+    category: "eyeglasses",
+    shape: "geometric",
+    shapeLabel: "Geometric",
+    imageUrl: "/images/frame-geometric.jpg",
+    price: 375000,
+    packageTier: "daily",
+    packageLabel: "Daily Work",
+    faceShapes: ["Bulat", "Oval"],
+    totalWidthMm: 134,
+    fitLabel: "Ramping",
+    dimensions: {
+      lensWidth: 50,
+      bridge: 19,
+      temple: 145,
+      weightGrams: 12,
+    },
+    material: "Brushed Titanium Alloy Anti-Alergi",
+    variants: [
+      {
+        id: "silver",
+        name: "Brushed Silver",
+        frameHex: "#9aa3ab",
+        accentHex: "#dce3e8",
+        materialType: "metallic",
+      },
+      {
+        id: "black",
+        name: "Matte Black",
+        frameHex: "#1c1f24",
+        accentHex: "#525a62",
+        materialType: "matte",
+      },
+    ],
+    inStock: true,
+    description:
+      "Siluet heksagonal tipis berbahan titanium yang tahan korosi dan ramah kulit sensitif. Memberi definisi sudut tegas tanpa bobot berlebih.",
+  },
+  {
+    id: "jh-07-solis-polarized",
+    sku: "JH-07",
+    name: "Solis Polarized",
+    tagline: "Sunglasses matte black UV400 Polarized untuk berkendara dan outdoor",
+    category: "sunglasses",
+    isSunglasses: true,
+    shape: "sunglasses",
+    shapeLabel: "Sunglasses",
+    imageUrl: "/images/frame-sun-wayfarer.jpg",
+    price: 445000,
+    packageTier: "executive",
+    packageLabel: "Polarized UV400",
+    faceShapes: ["Bulat", "Oval", "Kotak", "Diamond"],
+    totalWidthMm: 142,
+    fitLabel: "Lebar",
+    dimensions: {
+      lensWidth: 53,
+      bridge: 19,
+      temple: 146,
+      weightGrams: 22,
+    },
+    material: "Matte Acetate, Lensa Polarized UV400 (Bisa Resep Minus)",
+    variants: [
+      {
+        id: "black",
+        name: "Matte Black",
+        frameHex: "#15171a",
+        accentHex: "#8d959e",
+        materialType: "matte",
+      },
+      {
+        id: "grey",
+        name: "Smoke Grey",
+        frameHex: "#3e444b",
+        accentHex: "#9aa2ab",
+        materialType: "matte",
+      },
+    ],
+    inStock: true,
+    description:
+      "Kacamata hitam polarized yang meredam silau pantulan aspal dan sinar matahari terik. Dapat dipesan dengan lensa polarized minus sesuai resep mata Anda.",
   },
 ];
 

@@ -10,18 +10,24 @@ import {
   type EyewearFrame,
   type LensTypeId,
 } from "@/data/frames";
-import Glasses3DViewer from "@/components/viewer/Glasses3DViewer";
+import RealPhoto3DShowcase from "@/components/viewer/RealPhoto3DShowcase";
 
 interface ProductDetailModalProps {
   frame: EyewearFrame | null;
   onClose: () => void;
   onOpenTryOn: (frame: EyewearFrame, mode: "camera" | "3d") => void;
+  onCheckout: (
+    frame: EyewearFrame,
+    variantIdx: number,
+    lensType: LensTypeId
+  ) => void;
 }
 
 export default function ProductDetailModal({
   frame,
   onClose,
   onOpenTryOn,
+  onCheckout,
 }: ProductDetailModalProps) {
   const [variantIdx, setVariantIdx] = useState(0);
   const [lensType, setLensType] = useState<LensTypeId>("bluecromic");
@@ -109,9 +115,8 @@ export default function ProductDetailModal({
             </div>
 
             {viewMode === "3d" ? (
-              <Glasses3DViewer
+              <RealPhoto3DShowcase
                 frame={frame}
-                variant={activeVariant}
                 lensType={lensType}
                 heightClass="h-[300px] sm:h-[380px] lg:h-[420px]"
               />
@@ -280,6 +285,17 @@ export default function ProductDetailModal({
                 type="button"
                 onClick={() => {
                   onClose();
+                  onCheckout(frame, variantIdx, lensType);
+                }}
+                className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-primary-ink px-5 py-2.5 text-[14px] font-medium text-paper hover:opacity-90"
+              >
+                Checkout (Pick-Up Gerai / Kurir)
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
                   onOpenTryOn(frame, "camera");
                 }}
                 className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full border border-primary-ink bg-paper px-5 py-2.5 text-[14px] font-medium text-primary-ink hover:bg-canvas"
@@ -299,10 +315,10 @@ export default function ProductDetailModal({
                 })}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-primary-ink px-5 py-2.5 text-[14px] font-medium text-paper hover:opacity-90"
+                className="flex min-h-[42px] w-full items-center justify-center gap-2 text-[13px] font-medium text-link-blue hover:underline"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                Tanya Stok &amp; Booking Cek Mata
+                Atau konsultasi langsung via WhatsApp
               </a>
             </div>
           </div>
