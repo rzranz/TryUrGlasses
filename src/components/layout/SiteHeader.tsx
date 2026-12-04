@@ -166,11 +166,11 @@ export default function SiteHeader({
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2.5">
             <img
-              src="/logo-rann-optik.svg"
+              src="/logo-rann-optik.png"
               alt="Logo Rann Optik"
-              width={32}
-              height={32}
-              className="h-8 w-8 object-contain"
+              width={36}
+              height={36}
+              className="h-9 w-9 object-contain mix-blend-multiply"
             />
             <span className="font-apple-display text-[15px] font-bold tracking-[0.1em] text-primary-ink uppercase">
               RANN OPTIK

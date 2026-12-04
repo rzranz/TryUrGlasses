@@ -171,6 +171,19 @@ export default function ProductDetailView({ frame }: ProductDetailViewProps) {
                 {openMaterial && (
                   <div className="pb-5 text-[14px] text-deep-gray">
                     <p>{frame.material}</p>
+                    <div className="mt-4 overflow-hidden rounded-[12px] border border-hairline/70 bg-paper p-3">
+                      <img
+                        src="/images/detail-material.jpg"
+                        alt="Detail engsel 5-barrel dan konstruksi material Rann Optik"
+                        width={720}
+                        height={405}
+                        className="w-full object-contain"
+                      />
+                      <p className="mt-2 text-center text-[11px] text-mid-gray">
+                        Standar konstruksi Rann Optik: engsel presisi &amp;
+                        ukiran temple permanen.
+                      </p>
+                    </div>
                     <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                       <div className="rounded-[10px] bg-canvas p-3">
                         <span className="block text-[11px] text-mid-gray">

@@ -748,27 +748,27 @@ export default function HomePage() {
         {/* 10. FULL-BLEED 50/50 "DETAILS MATTER" SPLIT */}
         <section className="w-full border-b border-hairline bg-paper">
           <div className="grid w-full grid-cols-1 lg:grid-cols-2">
-            <div className="relative min-h-[400px] w-full overflow-hidden bg-canvas lg:min-h-[560px]">
+            <div className="flex items-center justify-center bg-paper p-6 sm:p-10 lg:min-h-[560px]">
               <img
-                src="/images/boutique-editorial.jpg"
-                alt="Detail material dan standar optometri Rann Optik"
-                width={960}
-                height={720}
-                className="h-full w-full object-cover"
+                src="/images/detail-material.jpg"
+                alt="Detail engsel 5-barrel, ukiran temple RANN OPTIK, dan perspektif multi-sudut frame"
+                width={1024}
+                height={576}
+                className="w-full max-w-[640px] object-contain"
               />
             </div>
 
             <div className="flex flex-col justify-center px-6 py-16 sm:px-14 lg:px-20">
               <div className="flex items-center gap-3">
                 <img
-                  src="/logo-rann-optik.svg"
+                  src="/logo-rann-optik.png"
                   alt="Logo resmi Rann Optik"
-                  width={44}
-                  height={44}
-                  className="h-11 w-11 object-contain"
+                  width={48}
+                  height={48}
+                  className="h-12 w-12 object-contain mix-blend-multiply"
                 />
                 <span className="text-[11px] font-semibold tracking-[0.12em] text-mid-gray uppercase">
-                  Rann Optik • Global Optical Studio
+                  Rann Optik • Craftsmanship &amp; Material
                 </span>
               </div>
 
@@ -776,10 +776,10 @@ export default function HomePage() {
                 Details Matter
               </h2>
               <p className="mt-4 max-w-md text-[15px] leading-[1.65] text-deep-gray">
-                Setiap frame Rann Optik dirancang dengan bantalan hidung Asian
-                Fit dan engsel presisi. Dipadukan pemeriksaan refraksi
-                komputerisasi gratis di gerai Indonesia, Singapore, Malaysia,
-                hingga Japan, kualitas optometri kini hadir dengan harga jujur.
+                Setiap frame Rann Optik dirakit dengan engsel 5-barrel
+                stainless steel yang kokoh, ukiran presisi pada gagang dalam,
+                serta bantalan hidung Asian Fit. Dipadukan pemeriksaan refraksi
+                komputerisasi gratis di seluruh gerai kami.
               </p>
 
               <div className="mt-8 grid max-w-md grid-cols-3 gap-4 border-t border-hairline pt-6 text-[12px]">
@@ -1013,11 +1013,11 @@ export default function HomePage() {
             <div className="max-w-sm">
               <div className="flex items-center gap-2.5">
                 <img
-                  src="/logo-rann-optik.svg"
+                  src="/logo-rann-optik.png"
                   alt="Logo Rann Optik"
-                  width={34}
-                  height={34}
-                  className="h-8 w-8 object-contain"
+                  width={36}
+                  height={36}
+                  className="h-9 w-9 object-contain mix-blend-multiply"
                 />
                 <span className="font-apple-display text-[15px] font-bold tracking-[0.06em] text-primary-ink uppercase">
                   RANN OPTIK

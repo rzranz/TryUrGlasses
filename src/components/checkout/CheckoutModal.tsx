@@ -254,11 +254,11 @@ export default function CheckoutModal({
         <div className="sticky top-0 z-20 flex items-center justify-between border-b border-hairline bg-paper px-6 py-4">
           <div className="flex items-center gap-2.5">
             <img
-              src="/logo-rann-optik.svg"
+              src="/logo-rann-optik.png"
               alt="Rann Optik"
-              width={28}
-              height={28}
-              className="h-7 w-7 object-contain"
+              width={30}
+              height={30}
+              className="h-7.5 w-7.5 object-contain mix-blend-multiply"
             />
             <span className="font-apple-display text-[17px] font-semibold text-primary-ink">
               {activeOrder
