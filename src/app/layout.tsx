@@ -10,9 +10,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "JH OPTIK — Kacamata dan Softlens Center | Virtual Try-On & 3D Studio",
+  title: "JH Optik: Kacamata dan Softlens Center | Virtual Try-On",
   description:
-    "JH Optik (JH Moriska) — Solusi penglihatan akurat dengan pilihan frame stylish, harga jujur, Virtual Try-On AR, 3D interaktif, dan pemeriksaan mata profesional di MIM Bandung & JATOS.",
+    "JH Optik (JH Moriska): Solusi penglihatan akurat dengan pilihan frame Asian Fit, harga paket jujur, Virtual Try-On kalibrasi milimeter, dan pemeriksaan mata gratis di MIM Bandung dan JATOS.",
 };
 
 export default function RootLayout({

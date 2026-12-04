@@ -1,19 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import {
-  Menu,
-  X,
-  Camera,
-  ChevronRight,
-  MapPin,
-  Clock,
-  MessageCircle,
-  Eye,
-  ShieldCheck,
-  Sparkles,
-  CheckCircle2,
-} from "lucide-react";
+import { Menu, X, Camera, MapPin, Clock, MessageCircle } from "lucide-react";
 import {
   BRANCHES,
   FRAMES,
@@ -21,27 +9,12 @@ import {
   formatIDR,
   type EyewearFrame,
   type FaceShape,
-  type FrameShape,
   type PackageTier,
 } from "@/data/frames";
-import { frameSvgToDataUrl } from "@/lib/frameSvg";
-import Glasses3DViewer from "@/components/viewer/Glasses3DViewer";
 import FrameCard from "@/components/catalog/FrameCard";
 import ProductDetailModal from "@/components/catalog/ProductDetailModal";
 import LensSimulator from "@/components/catalog/LensSimulator";
 import VirtualTryOnModal from "@/components/try-on/VirtualTryOnModal";
-
-const SHAPE_TABS: { id: "all" | FrameShape; label: string }[] = [
-  { id: "all", label: "Semua" },
-  { id: "round", label: "Round" },
-  { id: "square", label: "Square" },
-  { id: "cat-eye", label: "Cat-Eye" },
-  { id: "aviator", label: "Aviator" },
-  { id: "geometric", label: "Geometric" },
-  { id: "clip-on", label: "Clip-On" },
-  { id: "browline", label: "Browline" },
-  { id: "oval", label: "Oval" },
-];
 
 const FACE_SHAPES: ("all" | FaceShape)[] = [
   "all",
@@ -61,12 +34,7 @@ const PACKAGE_TIERS: { id: "all" | PackageTier; label: string }[] = [
 export default function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // Hero & 3D Studio Featured State
-  const [featuredFrameIdx, setFeaturedFrameIdx] = useState(0);
-  const [featuredVariantIdx, setFeaturedVariantIdx] = useState(0);
-
   // Catalog Filters
-  const [activeShape, setActiveShape] = useState<"all" | FrameShape>("all");
   const [activeFaceShape, setActiveFaceShape] = useState<"all" | FaceShape>(
     "all"
   );
@@ -75,44 +43,11 @@ export default function HomePage() {
   // Modals
   const [tryOnOpen, setTryOnOpen] = useState(false);
   const [tryOnFrame, setTryOnFrame] = useState<EyewearFrame>(FRAMES[0]);
-  const [tryOnMode, setTryOnMode] = useState<"camera" | "studio" | "3d">(
-    "camera"
-  );
+  const [tryOnMode, setTryOnMode] = useState<"camera" | "3d">("camera");
   const [detailFrame, setDetailFrame] = useState<EyewearFrame | null>(null);
-
-  const featuredFrame = FRAMES[featuredFrameIdx] ?? FRAMES[0];
-  const featuredVariant =
-    featuredFrame.variants[featuredVariantIdx] ?? featuredFrame.variants[0];
-
-  // Two flagship frames for Apple Color Variant Showcase
-  const starlightFrame = FRAMES[0]; // Kama Round
-  const skyFrame = FRAMES[1]; // Arka Square
-  const starlightImg = useMemo(
-    () =>
-      frameSvgToDataUrl({
-        shape: starlightFrame.shape,
-        frameHex: starlightFrame.variants[2].frameHex,
-        accentHex: starlightFrame.variants[2].accentHex,
-        lensType: "standar",
-        materialType: "metallic",
-      }),
-    [starlightFrame]
-  );
-  const skyImg = useMemo(
-    () =>
-      frameSvgToDataUrl({
-        shape: skyFrame.shape,
-        frameHex: skyFrame.variants[0].frameHex,
-        accentHex: skyFrame.variants[0].accentHex,
-        lensType: "blueray",
-        materialType: "glossy",
-      }),
-    [skyFrame]
-  );
 
   const filteredFrames = useMemo(() => {
     return FRAMES.filter((frame) => {
-      if (activeShape !== "all" && frame.shape !== activeShape) return false;
       if (
         activeFaceShape !== "all" &&
         !frame.faceShapes.includes(activeFaceShape)
@@ -124,11 +59,11 @@ export default function HomePage() {
       }
       return true;
     });
-  }, [activeShape, activeFaceShape, activeTier]);
+  }, [activeFaceShape, activeTier]);
 
   const handleOpenTryOn = (
     frame: EyewearFrame,
-    mode: "camera" | "studio" | "3d" = "camera"
+    mode: "camera" | "3d" = "camera"
   ) => {
     setTryOnFrame(frame);
     setTryOnMode(mode);
@@ -137,787 +72,562 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-paper text-primary-ink">
-      {/* 1. APPLE PROMO RIBBON */}
-      <div className="bg-canvas px-4 py-2.5 text-center text-[12px] text-primary-ink sm:text-[13px]">
+      {/* Top Announcement Bar */}
+      <div className="bg-primary-ink px-4 py-2 text-center text-[12px] text-paper">
         <span>
-          Cek mata komputerisasi gratis di cabang MIM Bandung &amp; JATOS.{" "}
+          Pemeriksaan mata komputerisasi gratis di cabang MIM Bandung dan JATOS.{" "}
         </span>
         <a
           href={buildWhatsAppUrl({ branchId: "mim", intent: "booking" })}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center text-link-blue hover:underline"
+          className="underline underline-offset-4 hover:opacity-85"
         >
-          Booking via WhatsApp
-          <ChevronRight className="h-3.5 w-3.5" />
+          Booking jadwal via WhatsApp
         </a>
       </div>
 
-      {/* 2. APPLE FROSTED GLOBAL NAVIGATION BAR */}
-      <header className="sticky top-0 z-40 border-b border-hairline/50 bg-faded-surface/85 backdrop-blur-[20px]">
-        <div className="mx-auto flex h-13 max-w-[1200px] items-center justify-between px-4 sm:px-8">
-          {/* Brand Logo */}
+      {/* Editorial Navigation Header */}
+      <header className="sticky top-0 z-40 border-b border-hairline bg-paper">
+        <div className="mx-auto flex h-[64px] max-w-[1200px] items-center justify-between px-4 sm:px-8">
           <a href="#" className="flex items-center gap-2.5">
             <img
               src="/logo-jh-optik.png"
-              alt="JH Optik Logo"
-              className="h-8 w-8 rounded-lg object-contain"
+              alt="Logo JH Optik"
+              width={36}
+              height={36}
+              className="h-9 w-9 object-contain"
             />
-            <span className="font-apple-display text-[16px] font-semibold tracking-[-0.02em] text-primary-ink">
-              JH Optik
-            </span>
+            <div className="leading-tight">
+              <span className="font-apple-display block text-[16px] font-semibold tracking-[-0.01em] text-primary-ink">
+                JH Optik
+              </span>
+              <span className="hidden text-[11px] text-mid-gray sm:block">
+                Kacamata &amp; Softlens Center
+              </span>
+            </div>
           </a>
 
-          {/* Center Nav Links */}
-          <nav className="hidden items-center gap-7 md:flex">
-            {[
-              { href: "#tentang-jh", label: "Tentang JH" },
-              { href: "#studio-3d", label: "3D Studio" },
-              { href: "#katalog", label: "Koleksi" },
-              { href: "#panduan-lensa", label: "Lensa" },
-              { href: "#cabang", label: "Cabang" },
-            ].map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="text-[12px] font-normal text-deep-gray transition-colors hover:text-primary-ink"
-              >
-                {item.label}
-              </a>
-            ))}
+          <nav aria-label="Navigasi utama" className="hidden items-center gap-8 md:flex">
+            <a
+              href="#katalog"
+              className="text-[14px] text-deep-gray transition-colors hover:text-primary-ink"
+            >
+              Koleksi
+            </a>
+            <a
+              href="#tentang-jh"
+              className="text-[14px] text-deep-gray transition-colors hover:text-primary-ink"
+            >
+              Tentang JH Optik
+            </a>
+            <a
+              href="#panduan-lensa"
+              className="text-[14px] text-deep-gray transition-colors hover:text-primary-ink"
+            >
+              Panduan Lensa
+            </a>
+            <a
+              href="#cabang"
+              className="text-[14px] text-deep-gray transition-colors hover:text-primary-ink"
+            >
+              Gerai
+            </a>
           </nav>
 
-          {/* Right Pill CTA & Mobile Menu Toggle */}
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => handleOpenTryOn(featuredFrame, "camera")}
-              className="inline-flex items-center gap-1.5 rounded-full bg-electric-blue px-3.5 py-1.5 text-[12px] font-medium text-paper transition-opacity hover:opacity-90 cursor-pointer"
+              onClick={() => handleOpenTryOn(FRAMES[0], "camera")}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-primary-ink px-4 py-2 text-[13px] font-medium text-paper transition-opacity hover:opacity-90"
             >
-              <Camera className="h-3.5 w-3.5" />
-              <span>Try-On AR</span>
+              <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Coba Virtual</span>
             </button>
             <button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
-              aria-label="Buka menu navigasi"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-primary-ink hover:bg-cool-wash md:hidden cursor-pointer"
+              aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
+              aria-expanded={menuOpen}
+              className="flex h-11 w-11 items-center justify-center rounded-full text-primary-ink hover:bg-canvas md:hidden"
             >
               {menuOpen ? (
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" aria-hidden="true" />
               ) : (
-                <Menu className="h-5 w-5" />
+                <Menu className="h-5 w-5" aria-hidden="true" />
               )}
             </button>
           </div>
         </div>
 
-        {/* Mobile Nav Drawer */}
+        {/* Mobile Drawer */}
         {menuOpen && (
-          <div className="border-t border-hairline/60 bg-faded-surface px-5 py-5 md:hidden">
-            <div className="flex flex-col gap-3.5">
-              {[
-                { href: "#tentang-jh", label: "Tentang JH Optik" },
-                { href: "#studio-3d", label: "3D Interactive Showroom" },
-                { href: "#katalog", label: "Koleksi Frame" },
-                { href: "#panduan-lensa", label: "Panduan Lensa" },
-                { href: "#cabang", label: "Cabang MIM & JATOS" },
-              ].map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMenuOpen(false)}
-                  className="text-[17px] font-medium text-primary-ink"
-                >
-                  {item.label}
-                </a>
-              ))}
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  handleOpenTryOn(featuredFrame, "studio");
-                }}
-                className="mt-2 rounded-full bg-electric-blue px-5 py-3 text-center text-[15px] font-medium text-paper cursor-pointer"
+          <nav
+            aria-label="Navigasi mobile"
+            className="border-t border-hairline bg-paper px-5 py-5 md:hidden"
+          >
+            <div className="flex flex-col gap-3">
+              <a
+                href="#katalog"
+                onClick={() => setMenuOpen(false)}
+                className="py-1.5 text-[16px] font-medium text-primary-ink"
               >
-                Buka Virtual Try-On Studio
-              </button>
+                Koleksi Frame
+              </a>
+              <a
+                href="#tentang-jh"
+                onClick={() => setMenuOpen(false)}
+                className="py-1.5 text-[16px] font-medium text-primary-ink"
+              >
+                Tentang JH Optik
+              </a>
+              <a
+                href="#panduan-lensa"
+                onClick={() => setMenuOpen(false)}
+                className="py-1.5 text-[16px] font-medium text-primary-ink"
+              >
+                Panduan Lensa
+              </a>
+              <a
+                href="#cabang"
+                onClick={() => setMenuOpen(false)}
+                className="py-1.5 text-[16px] font-medium text-primary-ink"
+              >
+                Gerai MIM &amp; JATOS
+              </a>
             </div>
-          </div>
+          </nav>
         )}
       </header>
 
-      {/* 3. APPLE PRODUCT HERO — CATHEDRAL OF WHITE SPACE (#ffffff Paper) */}
-      <section className="bg-paper pt-12 pb-16 sm:pt-20 sm:pb-24">
-        <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
-          <div className="mx-auto max-w-3xl text-center">
-            {/* Warm Ember "Baru" + Eyebrow */}
-            <div className="flex flex-col items-center gap-1">
-              <span className="text-[13px] font-medium text-ember">
-                Baru • Virtual Try-On AR &amp; 3D
-              </span>
-              <p className="text-[17px] font-medium text-primary-ink">
-                JH Optik — Kacamata &amp; Softlens Center
-              </p>
-            </div>
-
-            {/* Oversized Apple Display Headline */}
-            <h1 className="font-apple-display mt-3 text-[44px] font-bold leading-[1.05] tracking-[-0.03em] text-primary-ink sm:text-[68px] lg:text-[84px]">
-              Presisi di setiap pandangan.
-            </h1>
-
-            <p className="mx-auto mt-5 max-w-2xl text-[17px] leading-[1.47] text-mid-gray sm:text-[21px]">
-              Solusi penglihatan akurat dengan pilihan frame stylish, harga
-              paket jujur, dan pemeriksaan mata profesional yang mudah
-              dijangkau.
-            </p>
-
-            {/* Primary Electric Blue Pill + Arrow Text Link */}
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-4 sm:gap-6">
-              <button
-                type="button"
-                onClick={() => handleOpenTryOn(featuredFrame, "camera")}
-                className="inline-flex items-center gap-2 rounded-full bg-electric-blue px-6 py-3 text-[17px] font-normal text-paper transition-opacity hover:opacity-90 cursor-pointer"
-              >
-                <Camera className="h-4 w-4" />
-                Coba Virtual Try-On
-              </button>
-              <a
-                href="#katalog"
-                className="inline-flex items-center gap-0.5 text-[17px] text-link-blue hover:underline"
-              >
-                Lihat koleksi frame
-                <ChevronRight className="h-4 w-4" />
-              </a>
-            </div>
-
-            <p className="mt-4 text-[14px] text-mid-gray sm:text-[15px]">
-              Mulai {formatIDR(275000)} sudah termasuk lensa anti-refleksi.
-            </p>
-          </div>
-
-          {/* Lower 60% Interactive 3D Hero Stage (28px Borderless) */}
-          <div className="mt-10 sm:mt-14">
-            <Glasses3DViewer
-              frame={featuredFrame}
-              variant={featuredVariant}
-              lensType="bluecromic"
-              heightClass="h-[320px] sm:h-[440px] lg:h-[500px]"
-              darkBg={false}
-            />
-
-            {/* Minimal Apple Dot/Finish Switcher below Hero Visual */}
-            <div className="mt-5 flex flex-col items-center justify-between gap-3 sm:flex-row">
-              <div className="flex items-center gap-2.5">
-                {FRAMES.slice(0, 4).map((f, idx) => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => {
-                      setFeaturedFrameIdx(idx);
-                      setFeaturedVariantIdx(0);
-                    }}
-                    className={`rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
-                      featuredFrameIdx === idx
-                        ? "bg-primary-ink text-paper"
-                        : "bg-canvas text-deep-gray hover:bg-cool-wash"
-                    }`}
-                  >
-                    {f.shapeLabel}
-                  </button>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => handleOpenTryOn(featuredFrame, "studio")}
-                className="inline-flex items-center gap-0.5 text-[14px] text-link-blue hover:underline cursor-pointer"
-              >
-                Coba {featuredFrame.name} di Model Demo
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. RUNNING TEXT MARQUEE RIGHT BELOW HERO (COPYRIGHT BY RANNN) */}
-      <div
-        className="w-full overflow-hidden border-y border-hairline/60 bg-canvas py-3.5"
-        aria-label="Copyright Running Text"
-      >
-        <div className="animate-marquee flex items-center whitespace-nowrap">
-          {[0, 1].map((dup) => (
-            <div key={dup} className="flex items-center">
-              {[
-                "COPYRIGHT BY RANNN",
-                "JH OPTIK — KACAMATA DAN SOFTLENS CENTER",
-                "COPYRIGHT BY RANNN",
-                "METRO INDAH MALL BANDUNG & JATINANGOR TOWN SQUARE",
-                "COPYRIGHT BY RANNN",
-                "VIRTUAL TRY-ON AR & 3D INTERACTIVE SHOWROOM",
-              ].map((text, idx) => (
-                <span
-                  key={`${dup}-${idx}`}
-                  className="mx-7 flex items-center gap-7 text-[12px] font-medium tracking-[0.04em] text-deep-gray"
-                >
-                  <span
-                    className={
-                      text === "COPYRIGHT BY RANNN"
-                        ? "rounded-full bg-primary-ink px-3.5 py-1 text-[11px] font-semibold text-paper"
-                        : ""
-                    }
-                  >
-                    {text}
-                  </span>
-                  <span className="h-1.5 w-1.5 rounded-full bg-electric-blue" />
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* 5. PENGENALAN JH OPTIK — APPLE FEATURE SHOWCASE BAND (#f5f5f7 Canvas) */}
-      <section id="tentang-jh" className="bg-canvas py-20 sm:py-28">
-        <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
-          {/* Left-Aligned Section Header */}
-          <div className="max-w-2xl">
-            <h2 className="font-apple-display text-[32px] font-semibold leading-[1.12] tracking-[-0.02em] text-primary-ink sm:text-[48px]">
-              Kenal lebih dekat dengan JH Optik.
-            </h2>
-            <p className="mt-4 text-[17px] leading-[1.47] text-mid-gray sm:text-[21px]">
-              Lebih modern dan transparan dibandingkan optik mal konvensional.
-              Jauh lebih kredibel secara optometri dibanding penjual kacamata
-              online biasa.
-            </p>
-          </div>
-
-          {/* Main Brand Identity Hero Card (28px White Surface, Zero Shadow) */}
-          <div className="mt-12 grid grid-cols-1 items-center gap-8 rounded-[28px] bg-paper p-7 sm:p-12 lg:grid-cols-12">
-            {/* Official JH Optik Logo Presentation */}
-            <div className="flex flex-col items-center justify-center rounded-[24px] bg-canvas p-8 sm:p-10 lg:col-span-5">
+      <main>
+        {/* 1. SATURDAYS-INSPIRED EDITORIAL CAMPAIGN HERO */}
+        <section className="relative overflow-hidden bg-canvas">
+          <div className="relative mx-auto max-w-[1440px]">
+            <div className="relative min-h-[520px] w-full sm:min-h-[600px] lg:min-h-[660px]">
+              {/* Real Editorial Campaign Photography */}
               <img
-                src="/logo-jh-optik.png"
-                alt="JH Moriska — JH Optik Kacamata dan Softlens Center"
-                className="h-40 w-40 object-contain sm:h-48 sm:w-48"
+                src="/images/hero-editorial.jpg"
+                alt="Koleksi kacamata JH Optik dipakai dalam pencahayaan studio natural"
+                width={1600}
+                height={900}
+                fetchPriority="high"
+                className="absolute inset-0 h-full w-full object-cover object-[72%_center] sm:object-right"
               />
-              <span className="mt-4 text-[13px] font-medium text-mid-gray">
-                JH Moriska • Kacamata &amp; Softlens Center
-              </span>
-            </div>
 
-            {/* Brand Story & Clinical Pillars */}
-            <div className="lg:col-span-7">
-              <span className="text-[13px] font-medium text-ember">
-                Standar Optometri &amp; Harga Jujur
-              </span>
-              <h3 className="font-apple-display mt-2 text-[28px] font-semibold leading-[1.15] tracking-[-0.015em] text-primary-ink sm:text-[38px]">
-                Pemeriksaan mata profesional, kini terasa hangat dan transparan.
-              </h3>
-              <p className="mt-4 text-[16px] leading-[1.55] text-mid-gray sm:text-[17px]">
-                Hadir di Metro Indah Mall (MIM) Bandung dan Jatinangor Town
-                Square (JATOS), JH Optik melayani pelajar, mahasiswa, pekerja
-                kantoran, hingga keluarga dengan paket frame + lensa yang jelas
-                sejak awal — tanpa biaya tersembunyi.
-              </p>
-
-              {/* 3 Clinical Value Metrics */}
-              <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="rounded-[20px] bg-canvas p-4">
-                  <Eye className="h-5 w-5 text-primary-ink" />
-                  <p className="font-apple-display mt-3 text-[18px] font-semibold text-primary-ink">
-                    Cek Mata Gratis
-                  </p>
-                  <p className="mt-1 text-[13px] text-mid-gray">
-                    Refraksi komputerisasi akurat oleh optisien berpengalaman.
-                  </p>
-                </div>
-                <div className="rounded-[20px] bg-canvas p-4">
-                  <Sparkles className="h-5 w-5 text-primary-ink" />
-                  <p className="font-apple-display mt-3 text-[18px] font-semibold text-primary-ink">
-                    30 Menit Selesai
-                  </p>
-                  <p className="mt-1 text-[13px] text-mid-gray">
-                    Lensa Single Vision siap pakai langsung di hari yang sama.
-                  </p>
-                </div>
-                <div className="rounded-[20px] bg-canvas p-4">
-                  <ShieldCheck className="h-5 w-5 text-primary-ink" />
-                  <p className="font-apple-display mt-3 text-[18px] font-semibold text-primary-ink">
-                    Garansi Servis
-                  </p>
-                  <p className="mt-1 text-[13px] text-mid-gray">
-                    Penyetelan frame &amp; cuci ultrasonic gratis seumur hidup.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Apple 2-Column Color Finish Variant Showcase (Starlight & Sky Pastel Cards) */}
-          <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-            <button
-              type="button"
-              onClick={() => handleOpenTryOn(starlightFrame, "camera")}
-              className="group flex flex-col items-center justify-between rounded-[28px] bg-starlight p-8 text-center transition-transform duration-300 hover:scale-[1.01] sm:p-10 cursor-pointer"
-            >
-              <div>
-                <span className="text-[12px] font-medium text-deep-gray">
-                  Beta-Titanium • 11 Gram
-                </span>
-                <h3 className="font-apple-display mt-1 text-[28px] font-semibold tracking-[-0.02em] text-primary-ink">
-                  {starlightFrame.name}
-                </h3>
-                <p className="mt-1 text-[15px] text-deep-gray">
-                  Mulai {formatIDR(starlightFrame.price)} • Coba Virtual AR ›
-                </p>
-              </div>
-              <img
-                src={starlightImg}
-                alt={starlightFrame.name}
-                className="my-8 max-h-[140px] w-full object-contain transition-transform duration-500 group-hover:scale-105"
-              />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleOpenTryOn(skyFrame, "camera")}
-              className="group flex flex-col items-center justify-between rounded-[28px] bg-sky p-8 text-center transition-transform duration-300 hover:scale-[1.01] sm:p-10 cursor-pointer"
-            >
-              <div>
-                <span className="text-[12px] font-medium text-deep-gray">
-                  Cellulose Acetate • Engsel Pegas
-                </span>
-                <h3 className="font-apple-display mt-1 text-[28px] font-semibold tracking-[-0.02em] text-primary-ink">
-                  {skyFrame.name}
-                </h3>
-                <p className="mt-1 text-[15px] text-deep-gray">
-                  Mulai {formatIDR(skyFrame.price)} • Coba Virtual AR ›
-                </p>
-              </div>
-              <img
-                src={skyImg}
-                alt={skyFrame.name}
-                className="my-8 max-h-[140px] w-full object-contain transition-transform duration-500 group-hover:scale-105"
-              />
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. 3D INTERACTIVE SHOWROOM BAND (#ffffff Paper) */}
-      <section id="studio-3d" className="bg-paper py-20 sm:py-28">
-        <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
-          <div className="max-w-2xl">
-            <h2 className="font-apple-display text-[32px] font-semibold leading-[1.12] tracking-[-0.02em] text-primary-ink sm:text-[48px]">
-              Inspeksi setiap detail. 360 derajat.
-            </h2>
-            <p className="mt-4 text-[17px] leading-[1.47] text-mid-gray sm:text-[21px]">
-              Putar frame dari segala sisi, uji transisi lensa Photochromic di
-              bawah sinar UV, lalu coba langsung di wajah Anda.
-            </p>
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div className="lg:col-span-8">
-              <Glasses3DViewer
-                frame={featuredFrame}
-                variant={featuredVariant}
-                lensType="bluecromic"
-                heightClass="h-[320px] sm:h-[420px] lg:h-[480px]"
-              />
-            </div>
-
-            <div className="flex flex-col justify-between rounded-[28px] bg-canvas p-6 sm:p-7 lg:col-span-4">
-              <div>
-                <span className="text-[12px] font-medium text-mid-gray">
-                  Pilih Siluet ({FRAMES.length} Model)
-                </span>
-                <div className="mt-3 grid grid-cols-2 gap-2">
-                  {FRAMES.map((item, idx) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        setFeaturedFrameIdx(idx);
-                        setFeaturedVariantIdx(0);
-                      }}
-                      className={`rounded-[16px] px-3.5 py-2.5 text-left text-[13px] font-medium transition-colors cursor-pointer ${
-                        idx === featuredFrameIdx
-                          ? "bg-primary-ink text-paper"
-                          : "bg-paper text-primary-ink hover:bg-cool-wash"
-                      }`}
-                    >
-                      {item.shapeLabel}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Color Finish Swatches */}
-                <div className="mt-6">
-                  <div className="mb-2.5 flex items-center justify-between text-[13px]">
-                    <span className="text-mid-gray">Finish</span>
-                    <span className="font-medium text-primary-ink">
-                      {featuredVariant.name}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {featuredFrame.variants.map((v, vIdx) => (
-                      <button
-                        key={v.id}
-                        type="button"
-                        onClick={() => setFeaturedVariantIdx(vIdx)}
-                        className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
-                          vIdx === featuredVariantIdx
-                            ? "bg-primary-ink text-paper"
-                            : "bg-paper text-primary-ink hover:bg-cool-wash"
-                        }`}
-                      >
-                        <span
-                          className="h-3.5 w-3.5 rounded-full border border-paper/50"
-                          style={{ backgroundColor: v.frameHex }}
-                        />
-                        {v.name}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Specs Summary */}
-                <div className="mt-6 rounded-[20px] bg-paper p-4 text-[13px] space-y-1.5">
-                  <div className="flex justify-between">
-                    <span className="text-mid-gray">Dimensi</span>
-                    <span className="font-medium text-primary-ink">
-                      {featuredFrame.dimensions.lensWidth}-
-                      {featuredFrame.dimensions.bridge}-
-                      {featuredFrame.dimensions.temple} mm
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-mid-gray">Berat</span>
-                    <span className="font-medium text-primary-ink">
-                      {featuredFrame.dimensions.weightGrams} gram
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-mid-gray">Harga Paket</span>
-                    <span className="font-medium text-primary-ink">
-                      Mulai {formatIDR(featuredFrame.price)}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-6 flex flex-col gap-3">
-                <button
-                  type="button"
-                  onClick={() => handleOpenTryOn(featuredFrame, "camera")}
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-electric-blue px-5 py-3 text-[15px] font-medium text-paper transition-opacity hover:opacity-90 cursor-pointer"
-                >
-                  <Camera className="h-4 w-4" />
-                  Coba di Wajah Anda (AR)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDetailFrame(featuredFrame)}
-                  className="inline-flex items-center justify-center gap-0.5 text-[14px] text-link-blue hover:underline cursor-pointer"
-                >
-                  Lihat spesifikasi &amp; paket lensa
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. KURASI KATALOG BERBASIS BENTUK WAJAH & BUDGET (#f5f5f7 Canvas) */}
-      <section id="katalog" className="bg-canvas py-20 sm:py-28">
-        <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
-          <div className="max-w-2xl">
-            <h2 className="font-apple-display text-[32px] font-semibold leading-[1.12] tracking-[-0.02em] text-primary-ink sm:text-[48px]">
-              Temukan frame yang dirancang untuk bentuk wajah Anda.
-            </h2>
-            <p className="mt-4 text-[17px] leading-[1.47] text-mid-gray sm:text-[21px]">
-              Setiap harga sudah termasuk frame pilihan dan lensa standar
-              anti-refleksi. Saring sesuai bentuk wajah atau budget paket Anda.
-            </p>
-          </div>
-
-          {/* Silhouette Pill Bar */}
-          <div className="no-scrollbar mt-10 flex items-center gap-2 overflow-x-auto pb-1">
-            {SHAPE_TABS.map((tab) => {
-              const active = activeShape === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveShape(tab.id)}
-                  className={`shrink-0 rounded-full px-4 py-2 text-[13px] font-medium transition-colors cursor-pointer ${
-                    active
-                      ? "bg-primary-ink text-paper"
-                      : "bg-paper text-deep-gray hover:bg-cool-wash"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Face Shape & Budget Filter Card */}
-          <div className="mt-4 flex flex-col gap-4 rounded-[24px] bg-paper p-5 md:flex-row md:items-center md:justify-between">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="mr-1 text-[12px] font-medium text-mid-gray">
-                Bentuk Wajah:
-              </span>
-              {FACE_SHAPES.map((fs) => {
-                const active = activeFaceShape === fs;
-                return (
-                  <button
-                    key={fs}
-                    type="button"
-                    onClick={() => setActiveFaceShape(fs)}
-                    className={`rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
-                      active
-                        ? "bg-electric-blue text-paper"
-                        : "bg-canvas text-primary-ink hover:bg-cool-wash"
-                    }`}
-                  >
-                    {fs === "all" ? "Semua" : fs}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="mr-1 text-[12px] font-medium text-mid-gray">
-                Paket:
-              </span>
-              {PACKAGE_TIERS.map((tier) => {
-                const active = activeTier === tier.id;
-                return (
-                  <button
-                    key={tier.id}
-                    type="button"
-                    onClick={() => setActiveTier(tier.id)}
-                    className={`rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
-                      active
-                        ? "bg-primary-ink text-paper"
-                        : "bg-canvas text-deep-gray hover:bg-cool-wash"
-                    }`}
-                  >
-                    {tier.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Product Grid */}
-          {filteredFrames.length > 0 ? (
-            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {filteredFrames.map((frame) => (
-                <FrameCard
-                  key={frame.id}
-                  frame={frame}
-                  onTryOn={handleOpenTryOn}
-                  onSelectDetail={(f) => setDetailFrame(f)}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="mt-8 rounded-[28px] bg-paper p-12 text-center">
-              <p className="font-apple-display text-[22px] font-semibold text-primary-ink">
-                Tidak ada frame yang cocok dengan filter ini.
-              </p>
-              <p className="mt-2 text-[15px] text-mid-gray">
-                Coba ubah kombinasi bentuk wajah atau kategori paket harga.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveShape("all");
-                  setActiveFaceShape("all");
-                  setActiveTier("all");
-                }}
-                className="mt-5 rounded-full bg-electric-blue px-6 py-2.5 text-[14px] font-medium text-paper cursor-pointer"
-              >
-                Reset semua filter
-              </button>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* 8. PANDUAN LENSA INTERAKTIF (#ffffff Paper) */}
-      <LensSimulator />
-
-      {/* 9. STORE LOCATOR — CABANG MIM BANDUNG & JATOS (#f5f5f7 Canvas) */}
-      <section id="cabang" className="bg-canvas py-20 sm:py-28">
-        <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
-          <div className="max-w-2xl">
-            <h2 className="font-apple-display text-[32px] font-semibold leading-[1.12] tracking-[-0.02em] text-primary-ink sm:text-[48px]">
-              Kunjungi gerai JH Optik terdekat.
-            </h2>
-            <p className="mt-4 text-[17px] leading-[1.47] text-mid-gray sm:text-[21px]">
-              Booking jadwal cek mata gratis via WhatsApp agar Anda langsung
-              dilayani tanpa antre saat tiba di mal.
-            </p>
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
-            {BRANCHES.map((branch) => (
+              {/* Subtle Left Contrast Scrim ensuring WCAG AA legibility */}
               <div
-                key={branch.id}
-                className="flex flex-col justify-between rounded-[28px] bg-paper p-7 sm:p-9"
-              >
-                <div>
-                  <span className="text-[13px] font-medium text-ember">
-                    {branch.shortName}
-                  </span>
-                  <h3 className="font-apple-display mt-2 text-[24px] font-semibold leading-snug tracking-[-0.015em] text-primary-ink">
-                    {branch.name}
-                  </h3>
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-r from-paper/95 via-paper/80 to-transparent sm:via-paper/65 lg:w-[66%]"
+              />
 
-                  <div className="mt-4 space-y-2.5 text-[15px] text-mid-gray">
-                    <div className="flex items-start gap-2.5">
-                      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary-ink" />
-                      <span>{branch.address}</span>
-                    </div>
-                    <div className="flex items-center gap-2.5">
-                      <Clock className="h-4 w-4 shrink-0 text-primary-ink" />
-                      <span>{branch.hours}</span>
-                    </div>
+              {/* Editorial Copywriting Overlay */}
+              <div className="relative z-10 mx-auto flex min-h-[520px] max-w-[1200px] items-center px-5 py-14 sm:min-h-[600px] sm:px-8 lg:min-h-[660px]">
+                <div className="max-w-xl">
+                  <p className="text-[13px] font-medium tracking-[0.04em] text-deep-gray uppercase">
+                    JH Optik • Bandung &amp; Jatinangor
+                  </p>
+                  <h1 className="font-apple-display mt-3 text-[38px] font-semibold leading-[1.08] tracking-[-0.03em] text-primary-ink sm:text-[54px] lg:text-[64px]">
+                    Kacamata presisi untuk setiap bentuk wajah.
+                  </h1>
+                  <p className="mt-5 max-w-md text-[16px] leading-[1.55] text-deep-gray sm:text-[18px]">
+                    Frame ringan berdesain Asian Fit dengan harga paket jujur
+                    mulai {formatIDR(295000)} sudah termasuk lensa anti-refleksi
+                    dan cek mata gratis di gerai.
+                  </p>
+
+                  <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenTryOn(FRAMES[0], "camera")}
+                      className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-primary-ink px-7 py-3 text-[15px] font-medium text-paper transition-opacity hover:opacity-90"
+                    >
+                      <Camera className="h-4 w-4" aria-hidden="true" />
+                      Coba Virtual Try-On
+                    </button>
+                    <a
+                      href="#katalog"
+                      className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-primary-ink bg-paper/80 px-7 py-3 text-[15px] font-medium text-primary-ink transition-colors hover:bg-paper"
+                    >
+                      Lihat Koleksi Frame
+                    </a>
                   </div>
-
-                  <ul className="mt-5 space-y-2 border-t border-hairline/70 pt-5">
-                    {branch.highlights.map((hl) => (
-                      <li
-                        key={hl}
-                        className="flex items-center gap-2 text-[14px] text-primary-ink"
-                      >
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-electric-blue" />
-                        <span>{hl}</span>
-                      </li>
-                    ))}
-                  </ul>
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
-                <div className="mt-8 flex flex-wrap items-center gap-4">
-                  <a
-                    href={buildWhatsAppUrl({
-                      branchId: branch.id,
-                      intent: "booking",
-                    })}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-electric-blue px-5 py-2.5 text-[14px] font-medium text-paper transition-opacity hover:opacity-90"
+        {/* 2. RUNNING TEXT MARQUEE BELOW HERO (COPYRIGHT BY RANNN) */}
+        <div
+          className="w-full overflow-hidden border-y border-hairline bg-paper py-3.5"
+          aria-label="Informasi Hak Cipta Prototype"
+        >
+          <div className="animate-marquee flex items-center whitespace-nowrap">
+            {[0, 1].map((dup) => (
+              <div key={dup} className="flex items-center">
+                {[
+                  "COPYRIGHT BY RANNN",
+                  "JH OPTIK (JH MORISKA) KACAMATA DAN SOFTLENS CENTER",
+                  "COPYRIGHT BY RANNN",
+                  "METRO INDAH MALL BANDUNG & JATINANGOR TOWN SQUARE",
+                  "COPYRIGHT BY RANNN",
+                  "VIRTUAL TRY-ON KALIBRASI MILIMETER ASLI",
+                ].map((text, idx) => (
+                  <span
+                    key={`${dup}-${idx}`}
+                    className="mx-7 flex items-center gap-7 text-[12px] font-medium tracking-[0.06em] text-deep-gray"
                   >
-                    <MessageCircle className="h-4 w-4" />
-                    Booking Cek Mata WA
-                  </a>
-                  <a
-                    href={branch.mapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-0.5 text-[14px] text-link-blue hover:underline"
-                  >
-                    Buka Google Maps
-                    <ChevronRight className="h-4 w-4" />
-                  </a>
-                </div>
+                    <span
+                      className={
+                        text === "COPYRIGHT BY RANNN"
+                          ? "rounded-[4px] bg-primary-ink px-2.5 py-0.5 text-[11px] font-semibold text-paper"
+                          : ""
+                      }
+                    >
+                      {text}
+                    </span>
+                    <span aria-hidden="true" className="text-hairline">
+                      /
+                    </span>
+                  </span>
+                ))}
               </div>
             ))}
           </div>
         </div>
-      </section>
 
-      {/* 10. APPLE FOOTER LEGAL BLOCK (#f5f5f7 Canvas) */}
-      <footer className="border-t border-hairline bg-canvas py-12 text-[12px] leading-[1.45] text-mid-gray">
+        {/* 3. CURATED EYEWEAR CATALOG (REAL STUDIO PACKSHOTS) */}
+        <section id="katalog" className="bg-paper py-20 sm:py-24">
+          <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+            <div className="flex flex-col justify-between gap-6 border-b border-hairline pb-8 lg:flex-row lg:items-end">
+              <div className="max-w-xl">
+                <h2 className="font-apple-display text-[30px] font-semibold leading-[1.15] tracking-[-0.02em] text-primary-ink sm:text-[40px]">
+                  Koleksi Frame Pilihan
+                </h2>
+                <p className="mt-3 text-[16px] leading-relaxed text-mid-gray">
+                  Setiap model memiliki ukuran milimeter tetap yang langsung
+                  menyesuaikan proporsi wajah Anda saat dicoba di Virtual
+                  Try-On. Klik Detail &amp; 3D untuk inspeksi 360 derajat.
+                </p>
+              </div>
+
+              {/* Clean Filter Controls */}
+              <div className="flex flex-col gap-3 sm:items-end">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="mr-1 text-[12px] text-mid-gray">
+                    Bentuk Wajah:
+                  </span>
+                  {FACE_SHAPES.map((fs) => (
+                    <button
+                      key={fs}
+                      type="button"
+                      onClick={() => setActiveFaceShape(fs)}
+                      className={`min-h-[36px] rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors ${
+                        activeFaceShape === fs
+                          ? "bg-primary-ink text-paper"
+                          : "bg-canvas text-deep-gray hover:bg-cool-wash"
+                      }`}
+                    >
+                      {fs === "all" ? "Semua" : fs}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="mr-1 text-[12px] text-mid-gray">Paket:</span>
+                  {PACKAGE_TIERS.map((tier) => (
+                    <button
+                      key={tier.id}
+                      type="button"
+                      onClick={() => setActiveTier(tier.id)}
+                      className={`min-h-[36px] rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors ${
+                        activeTier === tier.id
+                          ? "bg-primary-ink text-paper"
+                          : "bg-canvas text-deep-gray hover:bg-cool-wash"
+                      }`}
+                    >
+                      {tier.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {filteredFrames.length > 0 ? (
+              <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+                {filteredFrames.map((frame) => (
+                  <FrameCard
+                    key={frame.id}
+                    frame={frame}
+                    onTryOn={handleOpenTryOn}
+                    onSelectDetail={(f) => setDetailFrame(f)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="mt-10 rounded-[16px] bg-canvas p-12 text-center">
+                <p className="font-apple-display text-[20px] font-semibold text-primary-ink">
+                  Belum ada frame untuk kombinasi filter ini
+                </p>
+                <p className="mt-2 text-[14px] text-mid-gray">
+                  Coba ubah pilihan bentuk wajah atau paket harga.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveFaceShape("all");
+                    setActiveTier("all");
+                  }}
+                  className="mt-5 min-h-[44px] rounded-full bg-primary-ink px-6 py-2.5 text-[14px] font-medium text-paper"
+                >
+                  Tampilkan Semua Frame
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* 4. EDITORIAL BRAND STORY (ASYMMETRIC SPLIT WITH BOUTIQUE PHOTO + JH LOGO) */}
+        <section id="tentang-jh" className="bg-canvas py-20 sm:py-24">
+          <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
+              {/* Left: Real Architectural Optical Boutique Photography */}
+              <div className="lg:col-span-6">
+                <div className="overflow-hidden rounded-[16px] bg-paper">
+                  <img
+                    src="/images/boutique-editorial.jpg"
+                    alt="Interior gerai optik modern JH Optik dengan pencahayaan natural"
+                    width={960}
+                    height={720}
+                    className="aspect-[4/3] w-full object-cover"
+                  />
+                </div>
+              </div>
+
+              {/* Right: JH Optik Brand Positioning & Clinical Standards */}
+              <div className="lg:col-span-6">
+                <div className="flex items-center gap-3">
+                  <img
+                    src="/logo-jh-optik.png"
+                    alt="Logo resmi JH Moriska JH Optik"
+                    width={48}
+                    height={48}
+                    className="h-12 w-12 rounded-[8px] bg-paper p-1 object-contain"
+                  />
+                  <div>
+                    <p className="text-[13px] font-semibold text-primary-ink">
+                      JH Moriska: JH Optik
+                    </p>
+                    <p className="text-[12px] text-mid-gray">
+                      Kacamata dan Softlens Center
+                    </p>
+                  </div>
+                </div>
+
+                <h2 className="font-apple-display mt-6 text-[30px] font-semibold leading-[1.15] tracking-[-0.02em] text-primary-ink sm:text-[40px]">
+                  Kredibilitas pemeriksaan optometri, dengan harga yang terbuka
+                  sejak awal.
+                </h2>
+
+                <p className="mt-4 text-[16px] leading-[1.6] text-deep-gray">
+                  JH Optik mengisi ruang di antara optik mal konvensional dan
+                  toko kacamata online: lebih modern, ramah, dan transparan
+                  soal biaya, namun tetap mengutamakan ketepatan ukuran minus,
+                  silinder, dan kenyamanan fitting fisik di gerai.
+                </p>
+
+                <dl className="mt-8 divide-y divide-hairline border-t border-hairline">
+                  <div className="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3">
+                    <dt className="text-[14px] font-semibold text-primary-ink">
+                      Cek Mata Gratis
+                    </dt>
+                    <dd className="text-[14px] text-mid-gray sm:col-span-2">
+                      Pemeriksaan refraksi komputerisasi dan subjektif oleh
+                      Refraksionis Optisien di MIM Bandung dan JATOS.
+                    </dd>
+                  </div>
+                  <div className="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3">
+                    <dt className="text-[14px] font-semibold text-primary-ink">
+                      Pengerjaan 30 Menit
+                    </dt>
+                    <dd className="text-[14px] text-mid-gray sm:col-span-2">
+                      Untuk lensa Single Vision stok tersedia, kacamata dapat
+                      langsung dipakai di hari kunjungan yang sama.
+                    </dd>
+                  </div>
+                  <div className="grid grid-cols-1 gap-1 py-4 sm:grid-cols-3">
+                    <dt className="text-[14px] font-semibold text-primary-ink">
+                      Garansi Servis
+                    </dt>
+                    <dd className="text-[14px] text-mid-gray sm:col-span-2">
+                      Gratis penyetelan frame miring, pembersihan lensa
+                      ultrasonic, dan penggantian nosepad standar kapan saja.
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 5. INTERACTIVE LENS GUIDE */}
+        <LensSimulator />
+
+        {/* 6. STORE LOCATOR (MIM BANDUNG & JATOS) */}
+        <section id="cabang" className="border-t border-hairline bg-canvas py-20 sm:py-24">
+          <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+            <div className="max-w-xl">
+              <h2 className="font-apple-display text-[30px] font-semibold leading-[1.15] tracking-[-0.02em] text-primary-ink sm:text-[40px]">
+                Kunjungi Gerai JH Optik
+              </h2>
+              <p className="mt-3 text-[16px] leading-relaxed text-mid-gray">
+                Konfirmasi ketersediaan frame atau jadwalkan cek mata gratis via
+                WhatsApp sebelum datang ke mal.
+              </p>
+            </div>
+
+            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+              {BRANCHES.map((branch) => (
+                <div
+                  key={branch.id}
+                  className="flex flex-col justify-between rounded-[16px] bg-paper p-7 sm:p-8"
+                >
+                  <div>
+                    <p className="text-[12px] font-medium tracking-[0.04em] text-mid-gray uppercase">
+                      {branch.shortName}
+                    </p>
+                    <h3 className="font-apple-display mt-2 text-[22px] font-semibold text-primary-ink">
+                      {branch.name}
+                    </h3>
+
+                    <div className="mt-4 space-y-2.5 text-[14px] text-deep-gray">
+                      <div className="flex items-start gap-2.5">
+                        <MapPin
+                          className="mt-0.5 h-4 w-4 shrink-0 text-primary-ink"
+                          aria-hidden="true"
+                        />
+                        <span>{branch.address}</span>
+                      </div>
+                      <div className="flex items-center gap-2.5">
+                        <Clock
+                          className="h-4 w-4 shrink-0 text-primary-ink"
+                          aria-hidden="true"
+                        />
+                        <span>{branch.hours}</span>
+                      </div>
+                    </div>
+
+                    <ul className="mt-5 space-y-1.5 border-t border-hairline pt-4 text-[14px] text-mid-gray">
+                      {branch.highlights.map((hl) => (
+                        <li key={hl}>• {hl}</li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="mt-7 flex flex-wrap items-center gap-3">
+                    <a
+                      href={buildWhatsAppUrl({
+                        branchId: branch.id,
+                        intent: "booking",
+                      })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-primary-ink px-5 py-2.5 text-[14px] font-medium text-paper transition-opacity hover:opacity-90"
+                    >
+                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                      Booking Cek Mata WA
+                    </a>
+                    <a
+                      href={branch.mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] items-center rounded-full border border-hairline bg-paper px-5 py-2.5 text-[14px] font-medium text-primary-ink transition-colors hover:border-primary-ink"
+                    >
+                      Buka Google Maps
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* Editorial Footer */}
+      <footer className="border-t border-hairline bg-paper py-12 text-[13px] text-mid-gray">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
-          <div className="grid grid-cols-1 gap-8 border-b border-hairline pb-8 md:grid-cols-12">
-            <div className="md:col-span-5">
+          <div className="flex flex-col justify-between gap-8 border-b border-hairline pb-8 md:flex-row">
+            <div className="max-w-sm">
               <div className="flex items-center gap-2.5">
                 <img
                   src="/logo-jh-optik.png"
-                  alt="JH Optik Logo"
-                  className="h-9 w-9 rounded-lg object-contain"
+                  alt="Logo JH Optik"
+                  width={36}
+                  height={36}
+                  className="h-9 w-9 object-contain"
                 />
                 <div>
                   <span className="font-apple-display block text-[15px] font-semibold text-primary-ink">
                     JH Optik (JH Moriska)
                   </span>
-                  <span className="text-[11px] text-mid-gray">
+                  <span className="text-[12px] text-mid-gray">
                     Kacamata dan Softlens Center
                   </span>
                 </div>
               </div>
-              <p className="mt-3 max-w-sm text-[12px] text-mid-gray">
+              <p className="mt-3 text-[13px] leading-relaxed">
                 Solusi penglihatan akurat dengan pilihan frame stylish, harga
-                jujur, dan pemeriksaan mata profesional di Bandung &amp;
+                jujur, dan pemeriksaan mata profesional di Bandung dan
                 Jatinangor.
               </p>
             </div>
 
-            <div className="md:col-span-3">
-              <span className="block font-semibold text-primary-ink">
-                Fitur Interaktif
-              </span>
-              <ul className="mt-2.5 space-y-2">
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => handleOpenTryOn(FRAMES[0], "camera")}
-                    className="text-link-blue hover:underline cursor-pointer"
-                  >
-                    Virtual Try-On Kamera AR
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => handleOpenTryOn(FRAMES[0], "studio")}
-                    className="text-link-blue hover:underline cursor-pointer"
-                  >
-                    Mode Studio Demo
-                  </button>
-                </li>
-                <li>
-                  <a href="#studio-3d" className="hover:text-primary-ink">
-                    3D Eyewear Viewer 360°
-                  </a>
-                </li>
-                <li>
-                  <a href="#panduan-lensa" className="hover:text-primary-ink">
-                    Simulasi Lensa Interaktif
-                  </a>
-                </li>
-              </ul>
-            </div>
+            <div className="flex flex-wrap gap-10">
+              <div>
+                <p className="font-semibold text-primary-ink">Navigasi</p>
+                <ul className="mt-2.5 space-y-2">
+                  <li>
+                    <a href="#katalog" className="hover:text-primary-ink">
+                      Koleksi Frame
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#tentang-jh" className="hover:text-primary-ink">
+                      Tentang JH Optik
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#panduan-lensa" className="hover:text-primary-ink">
+                      Panduan Lensa
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#cabang" className="hover:text-primary-ink">
+                      Lokasi Gerai
+                    </a>
+                  </li>
+                </ul>
+              </div>
 
-            <div className="md:col-span-4">
-              <span className="block font-semibold text-primary-ink">
-                Cabang Operasional
-              </span>
-              <ul className="mt-2.5 space-y-2">
-                <li>Metro Indah Mall (MIM) — Lantai GF Blok A-18, Bandung</li>
-                <li>
-                  Jatinangor Town Square (JATOS) — Lantai LG Blok B-09, Sumedang
-                </li>
-                <li>Buka Setiap Hari: 10.00 – 21.00 WIB</li>
-              </ul>
+              <div>
+                <p className="font-semibold text-primary-ink">Jam Operasional</p>
+                <ul className="mt-2.5 space-y-2">
+                  <li>MIM Bandung (Lantai GF Blok A-18)</li>
+                  <li>JATOS Sumedang (Lantai LG Blok B-09)</li>
+                  <li>Setiap Hari, 10.00 - 21.00 WIB</li>
+                </ul>
+              </div>
             </div>
           </div>
 
-          <div className="mt-6 flex flex-col items-center justify-between gap-2 sm:flex-row">
+          <div className="mt-6 flex flex-col items-center justify-between gap-2 text-[12px] sm:flex-row">
             <span>
-              Copyright © 2026 JH OPTIK (JH Moriska). Seluruh hak cipta
+              Copyright © 2026 JH Optik (JH Moriska). Seluruh hak cipta
               dilindungi.
             </span>
             <span className="font-medium text-primary-ink">
-              COPYRIGHT BY RANNN • Prototype Ready for Vercel
+              COPYRIGHT BY RANNN
             </span>
           </div>
         </div>
