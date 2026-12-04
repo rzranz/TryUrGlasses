@@ -39,6 +39,7 @@ interface FacePose {
   x: number;
   y: number;
   pxPerMm: number;
+  outerEyeSpanPx: number;
   roll: number;
   yaw: number;
   faceWidthMm: number;
@@ -50,8 +51,9 @@ const MEDIAPIPE_WASM_URL =
 const FACE_LANDMARKER_MODEL_URL =
   "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
 
-// Standard adult average Interpupillary Distance (63mm) for fixed millimeter frame calibration
-const AVERAGE_IPD_MM = 63;
+// Anatomical reference averages for multi-landmark millimeter calibration
+const AVERAGE_OUTER_EYE_MM = 94;
+const AVERAGE_TEMPLE_WIDTH_MM = 138;
 
 function classifyFaceShape(landmarks: { x: number; y: number }[]): FaceShape {
   const top = landmarks[10];
@@ -135,6 +137,7 @@ export default function VirtualTryOnModal({
     x: number;
     y: number;
     pxPerMm: number;
+    outerEyeSpanPx: number;
     roll: number;
     yaw: number;
   } | null>(null);
@@ -167,7 +170,7 @@ export default function VirtualTryOnModal({
   const activeLens =
     LENS_OPTIONS.find((l) => l.id === lensType) ?? LENS_OPTIONS[0];
 
-  // Draw the real photorealistic glasses with 3D yaw foreshortening + soft contact shadow
+  // Draw the real photorealistic glasses with optical-center alignment & safety clearance
   const drawRealGlassesOnFace = useCallback(
     (
       ctx: CanvasRenderingContext2D,
@@ -175,6 +178,7 @@ export default function VirtualTryOnModal({
         x: number;
         y: number;
         pxPerMm: number;
+        outerEyeSpanPx: number;
         roll: number;
         yaw: number;
       },
@@ -183,25 +187,28 @@ export default function VirtualTryOnModal({
       const overlay = overlayCanvasRef.current;
       if (!overlay) return;
 
-      // Fixed physical millimeter sizing (locked to frame.totalWidthMm, adapts to face distance)
-      const gWidth = frame.totalWidthMm * pose.pxPerMm;
+      // Fixed physical millimeter sizing (locked to frame.totalWidthMm)
+      // with optical safety floor so outer rims always clear both eye corners cleanly.
+      const calibratedWidth = frame.totalWidthMm * pose.pxPerMm;
+      const minClearanceWidth = pose.outerEyeSpanPx * 1.42;
+      const gWidth = Math.max(calibratedWidth, minClearanceWidth);
       const aspect = overlay.height / (overlay.width || 1);
       const gHeight = gWidth * aspect;
-      const yawScaleX = Math.max(0.76, Math.cos(pose.yaw * 0.9));
+      const yawScaleX = Math.max(0.86, Math.cos(pose.yaw * 0.65));
 
       ctx.save();
-      ctx.translate(pose.x, pose.y);
+      ctx.translate(pose.x, pose.y + gHeight * 0.03);
       ctx.rotate(pose.roll);
       ctx.scale(yawScaleX, 1);
 
-      // Subtle natural contact shadow on nose bridge & cheeks so frame blends into face
-      ctx.shadowColor = "rgba(18, 20, 24, 0.28)";
-      ctx.shadowBlur = Math.max(6, gWidth * 0.035);
-      ctx.shadowOffsetX = pose.yaw * 6;
-      ctx.shadowOffsetY = Math.max(3, gHeight * 0.06);
+      // Subtle natural contact shadow on nose bridge & cheeks
+      ctx.shadowColor = "rgba(18, 20, 24, 0.24)";
+      ctx.shadowBlur = Math.max(6, gWidth * 0.03);
+      ctx.shadowOffsetX = pose.yaw * 5;
+      ctx.shadowOffsetY = Math.max(3, gHeight * 0.05);
 
-      // Anchor vertically so nose bridge aligns directly over eye-line / bridge
-      ctx.drawImage(overlay, -gWidth / 2, -gHeight * 0.44, gWidth, gHeight);
+      // Center vertically on the optical lens midline (~48% of cropped frame height)
+      ctx.drawImage(overlay, -gWidth / 2, -gHeight * 0.48, gWidth, gHeight);
       ctx.restore();
     },
     []
@@ -241,7 +248,10 @@ export default function VirtualTryOnModal({
       ? activeLens.outdoorTintOpacity
       : activeLens.tintOpacity;
 
-    loadRealGlassesOverlay(activeFrame.imageUrl, { tintHex, tintOpacity })
+    loadRealGlassesOverlay(activeFrame.imageUrl, activeFrame.shape, {
+      tintHex,
+      tintOpacity,
+    })
       .then((processed) => {
         if (cancelled) return;
         overlayCanvasRef.current = processed;
@@ -397,35 +407,58 @@ export default function VirtualTryOnModal({
                 const mapX = (nx: number) => cw - (ox + nx * drawW);
                 const mapY = (ny: number) => oy + ny * drawH;
 
-                // Accurate Eye Center IPD calibration (iris if available, else eye corner midpoints)
+                // Multi-landmark optical calibration:
+                // Fuse outer eye corner span (#33-#263) + temple span (#127-#356)
+                // so glasses always align cleanly around the eyes and temples.
+                const leftOuterX = mapX(lm[33].x);
+                const leftOuterY = mapY(lm[33].y);
+                const rightOuterX = mapX(lm[263].x);
+                const rightOuterY = mapY(lm[263].y);
+
                 const leftEyeX =
                   lm.length > 473
                     ? mapX(lm[468].x)
-                    : (mapX(lm[33].x) + mapX(lm[133].x)) / 2;
+                    : (leftOuterX + mapX(lm[133].x)) / 2;
                 const leftEyeY =
                   lm.length > 473
                     ? mapY(lm[468].y)
-                    : (mapY(lm[33].y) + mapY(lm[133].y)) / 2;
+                    : (leftOuterY + mapY(lm[133].y)) / 2;
                 const rightEyeX =
                   lm.length > 473
                     ? mapX(lm[473].x)
-                    : (mapX(lm[362].x) + mapX(lm[263].x)) / 2;
+                    : (mapX(lm[362].x) + rightOuterX) / 2;
                 const rightEyeY =
                   lm.length > 473
                     ? mapY(lm[473].y)
-                    : (mapY(lm[362].y) + mapY(lm[263].y)) / 2;
+                    : (mapY(lm[362].y) + rightOuterY) / 2;
 
-                const pdPx = Math.hypot(
-                  rightEyeX - leftEyeX,
-                  rightEyeY - leftEyeY
+                const outerEyeSpanPx = Math.hypot(
+                  rightOuterX - leftOuterX,
+                  rightOuterY - leftOuterY
                 );
-                const pxPerMm = pdPx / AVERAGE_IPD_MM;
 
-                // Nose bridge anchor blended with eye center line
+                const templeLX = mapX(lm[127].x);
+                const templeLY = mapY(lm[127].y);
+                const templeRX = mapX(lm[356].x);
+                const templeRY = mapY(lm[356].y);
+                const templeSpanPx = Math.hypot(
+                  templeRX - templeLX,
+                  templeRY - templeLY
+                );
+
+                const pxPerMmFromTemples =
+                  templeSpanPx / AVERAGE_TEMPLE_WIDTH_MM;
+                const pxPerMmFromEyes = outerEyeSpanPx / AVERAGE_OUTER_EYE_MM;
+                const pxPerMm =
+                  pxPerMmFromTemples * 0.55 + pxPerMmFromEyes * 0.45;
+
+                // Optical center anchor: midpoint between both pupils blended with nose bridge #168
                 const bridgeX = mapX(lm[168].x);
                 const bridgeY = mapY(lm[168].y);
-                const anchorX = bridgeX;
-                const anchorY = bridgeY * 0.35 + ((leftEyeY + rightEyeY) / 2) * 0.65;
+                const eyeMidX = (leftEyeX + rightEyeX) / 2;
+                const eyeMidY = (leftEyeY + rightEyeY) / 2;
+                const anchorX = eyeMidX * 0.65 + bridgeX * 0.35;
+                const anchorY = eyeMidY * 0.75 + bridgeY * 0.25;
 
                 // Head roll angle
                 let roll = Math.atan2(
@@ -435,17 +468,10 @@ export default function VirtualTryOnModal({
                 if (roll > Math.PI / 2) roll -= Math.PI;
                 if (roll < -Math.PI / 2) roll += Math.PI;
 
-                // 3D Head Yaw estimation from left/right temple depth & asymmetry
-                const templeLX = mapX(lm[127].x);
-                const templeRX = mapX(lm[356].x);
-                const templeSpanPx = Math.hypot(
-                  templeRX - templeLX,
-                  mapY(lm[356].y) - mapY(lm[127].y)
-                );
                 const faceWidthMm = Math.round(templeSpanPx / (pxPerMm || 1));
 
                 const zDiff = (lm[454]?.z ?? 0) - (lm[234]?.z ?? 0);
-                const yaw = Math.max(-0.55, Math.min(0.55, zDiff * 3.2));
+                const yaw = Math.max(-0.5, Math.min(0.5, zDiff * 2.8));
 
                 // Smooth exponential moving average
                 const prev = smoothedPoseRef.current;
@@ -454,6 +480,7 @@ export default function VirtualTryOnModal({
                     x: anchorX,
                     y: anchorY,
                     pxPerMm,
+                    outerEyeSpanPx,
                     roll,
                     yaw,
                   };
@@ -463,6 +490,9 @@ export default function VirtualTryOnModal({
                     x: prev.x + (anchorX - prev.x) * alpha,
                     y: prev.y + (anchorY - prev.y) * alpha,
                     pxPerMm: prev.pxPerMm + (pxPerMm - prev.pxPerMm) * alpha,
+                    outerEyeSpanPx:
+                      prev.outerEyeSpanPx +
+                      (outerEyeSpanPx - prev.outerEyeSpanPx) * alpha,
                     roll: prev.roll + (roll - prev.roll) * alpha,
                     yaw: prev.yaw + (yaw - prev.yaw) * alpha,
                   };
@@ -564,28 +594,41 @@ export default function VirtualTryOnModal({
         const res = landmarker.detect(img);
         const lm = res?.faceLandmarks?.[0];
         if (lm && lm.length > 362) {
-          const lx = ox + ((lm[33].x + lm[133].x) / 2) * drawW;
-          const ly = oy + ((lm[33].y + lm[133].y) / 2) * drawH;
-          const rx = ox + ((lm[362].x + lm[263].x) / 2) * drawW;
-          const ry = oy + ((lm[362].y + lm[263].y) / 2) * drawH;
-          const pdPx = Math.hypot(rx - lx, ry - ly);
-          const pxPerMm = pdPx / AVERAGE_IPD_MM;
+          const leftOuterX = ox + lm[33].x * drawW;
+          const leftOuterY = oy + lm[33].y * drawH;
+          const rightOuterX = ox + lm[263].x * drawW;
+          const rightOuterY = oy + lm[263].y * drawH;
+          const outerEyeSpanPx = Math.hypot(
+            rightOuterX - leftOuterX,
+            rightOuterY - leftOuterY
+          );
 
-          const bx = ox + lm[168].x * drawW;
-          const by = oy + lm[168].y * drawH;
-          const anchorY = by * 0.35 + ((ly + ry) / 2) * 0.65;
-          const roll = Math.atan2(ry - ly, rx - lx);
+          const lx = (leftOuterX + (ox + lm[133].x * drawW)) / 2;
+          const ly = (leftOuterY + (oy + lm[133].y * drawH)) / 2;
+          const rx = (ox + lm[362].x * drawW + rightOuterX) / 2;
+          const ry = (oy + lm[362].y * drawH + rightOuterY) / 2;
 
           const templeSpanPx = Math.hypot(
             (lm[356].x - lm[127].x) * drawW,
             (lm[356].y - lm[127].y) * drawH
           );
+
+          const pxPerMm =
+            (templeSpanPx / AVERAGE_TEMPLE_WIDTH_MM) * 0.55 +
+            (outerEyeSpanPx / AVERAGE_OUTER_EYE_MM) * 0.45;
+
+          const bx = ox + lm[168].x * drawW;
+          const by = oy + lm[168].y * drawH;
+          const anchorX = ((lx + rx) / 2) * 0.65 + bx * 0.35;
+          const anchorY = ((ly + ry) / 2) * 0.75 + by * 0.25;
+          const roll = Math.atan2(ry - ly, rx - lx);
           const faceWidthMm = Math.round(templeSpanPx / (pxPerMm || 1));
 
           smoothedPoseRef.current = {
-            x: bx,
+            x: anchorX,
             y: anchorY,
             pxPerMm,
+            outerEyeSpanPx,
             roll,
             yaw: 0,
           };
