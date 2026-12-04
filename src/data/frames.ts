@@ -84,6 +84,8 @@ export interface StoreBranch {
   whatsappNumber: string;
   mapsUrl: string;
   mapEmbedQuery: string;
+  lat: number;
+  lng: number;
   highlights: string[];
 }
 
@@ -509,6 +511,8 @@ export const BRANCHES: StoreBranch[] = [
     whatsappNumber: "6281200001001",
     mapsUrl: "https://maps.google.com/?q=Senayan+Jakarta",
     mapEmbedQuery: "Senayan+Jakarta",
+    lat: -6.2255,
+    lng: 106.7995,
     highlights: [
       "Cek mata komputerisasi gratis",
       "Optical Bar & Express Fitting 30 menit",
@@ -527,6 +531,8 @@ export const BRANCHES: StoreBranch[] = [
     whatsappNumber: "6281200001002",
     mapsUrl: "https://maps.google.com/?q=Jalan+Braga+Bandung",
     mapEmbedQuery: "Jalan+Braga+Bandung",
+    lat: -6.9175,
+    lng: 107.6092,
     highlights: [
       "Paket khusus pelajar & mahasiswa",
       "Konsultasi Refraksionis Optisien",
@@ -545,6 +551,8 @@ export const BRANCHES: StoreBranch[] = [
     whatsappNumber: "6281200001003",
     mapsUrl: "https://maps.google.com/?q=Tunjungan+Surabaya",
     mapEmbedQuery: "Tunjungan+Surabaya",
+    lat: -7.2622,
+    lng: 112.7383,
     highlights: [
       "Koleksi lengkap Titanium & Acetate",
       "Cek mata komputerisasi gratis",
@@ -563,6 +571,8 @@ export const BRANCHES: StoreBranch[] = [
     whatsappNumber: "6560001004",
     mapsUrl: "https://maps.google.com/?q=Orchard+Road+Singapore",
     mapEmbedQuery: "Orchard+Road+Singapore",
+    lat: 1.301,
+    lng: 103.8384,
     highlights: [
       "Complimentary digital eye exam",
       "Same-day single vision lens lab",
@@ -581,6 +591,8 @@ export const BRANCHES: StoreBranch[] = [
     whatsappNumber: "60300001005",
     mapsUrl: "https://maps.google.com/?q=Bukit+Bintang+Kuala+Lumpur",
     mapEmbedQuery: "Bukit+Bintang+Kuala+Lumpur",
+    lat: 3.1466,
+    lng: 101.7116,
     highlights: [
       "Walk-in refraction check",
       "Bluecromic & Progressive fitting",
@@ -599,6 +611,8 @@ export const BRANCHES: StoreBranch[] = [
     whatsappNumber: "81300001006",
     mapsUrl: "https://maps.google.com/?q=Shibuya+Tokyo",
     mapEmbedQuery: "Shibuya+Tokyo",
+    lat: 35.6619,
+    lng: 139.7005,
     highlights: [
       "Japanese Beta-Titanium craftsmanship",
       "Precision optometry & lens lab",
