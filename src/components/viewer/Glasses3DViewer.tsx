@@ -26,12 +26,7 @@ function createLensContour(shape: FrameShape, mirrorX = 1): THREE.Shape {
       s.absellipse(0, 0, 0.72, 0.72, 0, Math.PI * 2, false, 0);
       break;
     }
-    case "oval": {
-      s.absellipse(0, 0, 0.76, 0.56, 0, Math.PI * 2, false, 0);
-      break;
-    }
-    case "square":
-    case "clip-on": {
+    case "square": {
       const w = 0.78;
       const h = 0.62;
       const r = 0.14;
@@ -62,31 +57,6 @@ function createLensContour(shape: FrameShape, mirrorX = 1): THREE.Shape {
       s.quadraticCurveTo(x(0.5), -0.74, x(-0.08), -0.72);
       s.quadraticCurveTo(x(-0.68), -0.66, x(-0.82), -0.05);
       s.quadraticCurveTo(x(-0.86), 0.3, x(-0.78), 0.52);
-      break;
-    }
-    case "geometric": {
-      const pts: [number, number][] = [
-        [-0.48, 0.6],
-        [0.48, 0.6],
-        [0.78, 0.14],
-        [0.54, -0.58],
-        [-0.46, -0.6],
-        [-0.78, -0.06],
-      ];
-      s.moveTo(x(pts[0][0]), pts[0][1]);
-      for (let i = 1; i < pts.length; i++) {
-        s.lineTo(x(pts[i][0]), pts[i][1]);
-      }
-      s.closePath();
-      break;
-    }
-    case "browline": {
-      s.moveTo(x(-0.76), 0.5);
-      s.lineTo(x(0.74), 0.5);
-      s.quadraticCurveTo(x(0.78), -0.06, x(0.64), -0.46);
-      s.quadraticCurveTo(x(0.45), -0.64, x(0), -0.64);
-      s.quadraticCurveTo(x(-0.48), -0.64, x(-0.68), -0.42);
-      s.quadraticCurveTo(x(-0.8), -0.04, x(-0.76), 0.5);
       break;
     }
   }
@@ -142,9 +112,7 @@ function buildGlassesGroup(
 
   const centerOffset = 0.98;
   const rimThickness =
-    shape === "round" || shape === "aviator" || shape === "geometric"
-      ? 0.048
-      : 0.075;
+    shape === "round" || shape === "aviator" ? 0.048 : 0.075;
 
   // Build Left (-1) and Right (+1) Rims + Lenses
   ([-1, 1] as const).forEach((side) => {
@@ -157,44 +125,14 @@ function buildGlassesGroup(
     );
     const rimCurve = new THREE.CatmullRomCurve3(curvePts, true);
     const rimGeo = new THREE.TubeGeometry(rimCurve, 72, rimThickness, 14, true);
-    const rimMesh = new THREE.Mesh(
-      rimGeo,
-      shape === "browline" ? accentMaterial : frameMaterial
-    );
+    const rimMesh = new THREE.Mesh(rimGeo, frameMaterial);
     group.add(rimMesh);
-
-    // Browline heavy top bar
-    if (shape === "browline") {
-      const browCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(side * (centerOffset + 0.78), 0.46, 0.02),
-        new THREE.Vector3(side * centerOffset, 0.56, 0.03),
-        new THREE.Vector3(side * (centerOffset - 0.74), 0.48, 0.02),
-      ]);
-      const browGeo = new THREE.TubeGeometry(browCurve, 28, 0.085, 12, false);
-      group.add(new THREE.Mesh(browGeo, frameMaterial));
-    }
 
     // 3D Lens Plane
     const lensGeo = new THREE.ShapeGeometry(contour, 40);
     const lensMesh = new THREE.Mesh(lensGeo, lensMaterial);
     lensMesh.position.set(side * centerOffset, 0, -0.005);
     group.add(lensMesh);
-
-    // Clip-on magnetic front overlay bar + polarized tint if clip-on
-    if (shape === "clip-on") {
-      const clipLensMat = new THREE.MeshPhysicalMaterial({
-        color: new THREE.Color("#0f1519"),
-        metalness: 0.25,
-        roughness: 0.08,
-        clearcoat: 1,
-        transparent: true,
-        opacity: outdoorMode ? 0.78 : 0.35,
-        side: THREE.DoubleSide,
-      });
-      const clipMesh = new THREE.Mesh(lensGeo, clipLensMat);
-      clipMesh.position.set(side * centerOffset, 0, 0.065);
-      group.add(clipMesh);
-    }
 
     // Endpiece & Hinge
     const hingeX = side * (centerOffset + 0.78);
@@ -249,12 +187,7 @@ function buildGlassesGroup(
     10,
     false
   );
-  group.add(
-    new THREE.Mesh(
-      bridgeGeo,
-      shape === "browline" ? accentMaterial : frameMaterial
-    )
-  );
+  group.add(new THREE.Mesh(bridgeGeo, frameMaterial));
 
   // Double-bar for Aviator
   if (shape === "aviator") {

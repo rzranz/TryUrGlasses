@@ -1,18 +1,15 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Camera,
   Upload,
-  UserCheck,
   Box,
   X,
   Download,
   Sun,
   Monitor,
   MessageCircle,
-  SlidersHorizontal,
-  Sparkles,
   AlertCircle,
   Loader2,
 } from "lucide-react";
@@ -26,10 +23,10 @@ import {
   type FaceShape,
   type LensTypeId,
 } from "@/data/frames";
-import { frameSvgToDataUrl } from "@/lib/frameSvg";
+import { loadRealGlassesOverlay } from "@/lib/realGlassesProcessor";
 import Glasses3DViewer from "@/components/viewer/Glasses3DViewer";
 
-type TryOnMode = "camera" | "upload" | "studio" | "3d";
+type TryOnMode = "camera" | "upload" | "3d";
 
 interface VirtualTryOnModalProps {
   isOpen: boolean;
@@ -38,12 +35,13 @@ interface VirtualTryOnModalProps {
   onClose: () => void;
 }
 
-interface FaceMetrics {
+interface FacePose {
   x: number;
   y: number;
-  width: number;
-  angle: number;
-  estimatedPdMm: number;
+  pxPerMm: number;
+  roll: number;
+  yaw: number;
+  faceWidthMm: number;
   detectedFaceShape: FaceShape;
 }
 
@@ -51,6 +49,9 @@ const MEDIAPIPE_WASM_URL =
   "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm";
 const FACE_LANDMARKER_MODEL_URL =
   "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+
+// Standard adult average Interpupillary Distance (63mm) for fixed millimeter frame calibration
+const AVERAGE_IPD_MM = 63;
 
 function classifyFaceShape(landmarks: { x: number; y: number }[]): FaceShape {
   const top = landmarks[10];
@@ -96,136 +97,11 @@ function classifyFaceShape(landmarks: { x: number; y: number }[]): FaceShape {
   return "Oval";
 }
 
-function drawStudioPortrait(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number
-) {
-  // Architectural Swiss Studio backdrop
-  ctx.fillStyle = "#f2f4f5";
-  ctx.fillRect(0, 0, w, h);
-
-  // Subtle architectural grid
-  ctx.strokeStyle = "rgba(10, 13, 15, 0.045)";
-  ctx.lineWidth = 1;
-  for (let gx = 0; gx < w; gx += 40) {
-    ctx.beginPath();
-    ctx.moveTo(gx, 0);
-    ctx.lineTo(gx, h);
-    ctx.stroke();
-  }
-  for (let gy = 0; gy < h; gy += 40) {
-    ctx.beginPath();
-    ctx.moveTo(0, gy);
-    ctx.lineTo(w, gy);
-    ctx.stroke();
-  }
-
-  // Soft studio vignette circle
-  const cx = w * 0.5;
-  const cy = h * 0.46;
-  const grad = ctx.createRadialGradient(cx, cy, 40, cx, cy, w * 0.55);
-  grad.addColorStop(0, "rgba(255,255,255,0.95)");
-  grad.addColorStop(1, "rgba(229,234,237,0.35)");
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, w, h);
-
-  // Shoulders & Minimalist Crewneck
-  ctx.fillStyle = "#0a0d0f";
-  ctx.beginPath();
-  ctx.ellipse(cx, h * 0.99, w * 0.32, h * 0.22, 0, Math.PI, Math.PI * 2);
-  ctx.fill();
-
-  // Neck
-  ctx.fillStyle = "#e3c0a5";
-  ctx.beginPath();
-  ctx.roundRect(cx - w * 0.065, cy + h * 0.16, w * 0.13, h * 0.18, 12);
-  ctx.fill();
-
-  // Neck shadow
-  ctx.fillStyle = "rgba(130, 86, 62, 0.18)";
-  ctx.beginPath();
-  ctx.ellipse(cx, cy + h * 0.21, w * 0.062, h * 0.032, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Ears
-  ctx.fillStyle = "#e8c6ac";
-  ctx.beginPath();
-  ctx.ellipse(cx - w * 0.155, cy + h * 0.02, w * 0.024, h * 0.058, -0.1, 0, Math.PI * 2);
-  ctx.ellipse(cx + w * 0.155, cy + h * 0.02, w * 0.024, h * 0.058, 0.1, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Head silhouette (editorial oval proportion)
-  ctx.fillStyle = "#efd0b8";
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, w * 0.152, h * 0.245, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Clean Hair Silhouette
-  ctx.fillStyle = "#14181c";
-  ctx.beginPath();
-  ctx.arc(cx, cy - h * 0.06, w * 0.16, Math.PI * 0.96, Math.PI * 2.04);
-  ctx.quadraticCurveTo(cx + w * 0.17, cy - h * 0.22, cx, cy - h * 0.255);
-  ctx.quadraticCurveTo(cx - w * 0.17, cy - h * 0.22, cx - w * 0.16, cy - h * 0.06);
-  ctx.fill();
-
-  // Subtle side hair fringe
-  ctx.beginPath();
-  ctx.moveTo(cx - w * 0.145, cy - h * 0.12);
-  ctx.quadraticCurveTo(cx - w * 0.04, cy - h * 0.18, cx + w * 0.12, cy - h * 0.13);
-  ctx.quadraticCurveTo(cx + w * 0.02, cy - h * 0.22, cx - w * 0.145, cy - h * 0.12);
-  ctx.fill();
-
-  // Eyebrows
-  ctx.strokeStyle = "#1c2024";
-  ctx.lineWidth = 4;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(cx - w * 0.095, cy - h * 0.055);
-  ctx.quadraticCurveTo(cx - w * 0.06, cy - h * 0.07, cx - w * 0.025, cy - h * 0.055);
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(cx + w * 0.025, cy - h * 0.055);
-  ctx.quadraticCurveTo(cx + w * 0.06, cy - h * 0.07, cx + w * 0.095, cy - h * 0.055);
-  ctx.stroke();
-
-  // Eyes (exact horizontal alignment for glasses anchor)
-  const eyeY = cy - h * 0.015;
-  [-1, 1].forEach((side) => {
-    const ex = cx + side * w * 0.06;
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.ellipse(ex, eyeY, w * 0.024, h * 0.014, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#1c2024";
-    ctx.beginPath();
-    ctx.arc(ex, eyeY, w * 0.011, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.arc(ex + 2, eyeY - 2, 2, 0, Math.PI * 2);
-    ctx.fill();
-  });
-
-  // Minimal Nose Line
-  ctx.strokeStyle = "rgba(155, 110, 82, 0.45)";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(cx, cy - h * 0.01);
-  ctx.lineTo(cx - w * 0.008, cy + h * 0.068);
-  ctx.quadraticCurveTo(cx, cy + h * 0.078, cx + w * 0.012, cy + h * 0.068);
-  ctx.stroke();
-
-  // Subtle Mouth
-  ctx.strokeStyle = "#b37360";
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.moveTo(cx - w * 0.036, cy + h * 0.13);
-  ctx.quadraticCurveTo(cx, cy + h * 0.146, cx + w * 0.036, cy + h * 0.13);
-  ctx.stroke();
+function getFitEvaluation(frameWidthMm: number, faceWidthMm: number): string {
+  const diff = frameWidthMm - faceWidthMm;
+  if (diff < -6) return "Sedikit sempit";
+  if (diff > 10) return "Cenderung lebar";
+  return "Proporsional di wajah Anda";
 }
 
 export default function VirtualTryOnModal({
@@ -241,42 +117,43 @@ export default function VirtualTryOnModal({
   const [outdoorMode, setOutdoorMode] = useState(false);
   const [selectedBranch, setSelectedBranch] = useState<"mim" | "jatos">("mim");
 
-  // Fine-tune adjustments
-  const [scaleAdjust, setScaleAdjust] = useState(1.0);
-  const [yOffsetAdjust, setYOffsetAdjust] = useState(0);
-  const [showFineTune, setShowFineTune] = useState(false);
-
   // Camera & MediaPipe state
   const [cameraStatus, setCameraStatus] = useState<
     "idle" | "loading" | "active" | "error"
   >("idle");
   const [statusMessage, setStatusMessage] = useState("");
-  const [faceMetrics, setFaceMetrics] = useState<FaceMetrics | null>(null);
+  const [facePose, setFacePose] = useState<FacePose | null>(null);
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
   const [snapshotFlash, setSnapshotFlash] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const overlayImgRef = useRef<HTMLImageElement | null>(null);
+  const overlayCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const uploadedImgElRef = useRef<HTMLImageElement | null>(null);
-  const smoothedMetricsRef = useRef<{
+  const activeFrameRef = useRef<EyewearFrame>(activeFrame);
+  const smoothedPoseRef = useRef<{
     x: number;
     y: number;
-    width: number;
-    angle: number;
+    pxPerMm: number;
+    roll: number;
+    yaw: number;
   } | null>(null);
 
-  // Keep refs for live adjustments inside rAF loop
-  const scaleAdjustRef = useRef(scaleAdjust);
-  const yOffsetAdjustRef = useRef(yOffsetAdjust);
   useEffect(() => {
-    scaleAdjustRef.current = scaleAdjust;
-  }, [scaleAdjust]);
-  useEffect(() => {
-    yOffsetAdjustRef.current = yOffsetAdjust;
-  }, [yOffsetAdjust]);
+    activeFrameRef.current = activeFrame;
+  }, [activeFrame]);
 
-  // Sync initial frame/mode when modal opens
+  // Close modal on Escape key (keyboard accessibility)
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
+  // Sync initial frame & mode when modal opens
   useEffect(() => {
     if (isOpen) {
       setActiveFrame(initialFrame);
@@ -287,109 +164,101 @@ export default function VirtualTryOnModal({
 
   const activeVariant =
     activeFrame.variants[variantIdx] ?? activeFrame.variants[0];
+  const activeLens =
+    LENS_OPTIONS.find((l) => l.id === lensType) ?? LENS_OPTIONS[0];
 
-  // Preload crisp SVG overlay image whenever frame / variant / lens / UV changes
-  const overlayDataUrl = useMemo(
-    () =>
-      frameSvgToDataUrl({
-        shape: activeFrame.shape,
-        frameHex: activeVariant.frameHex,
-        accentHex: activeVariant.accentHex,
-        lensType,
-        outdoorMode,
-        materialType: activeVariant.materialType,
-      }),
-    [activeFrame.shape, activeVariant, lensType, outdoorMode]
-  );
+  // Draw the real photorealistic glasses with 3D yaw foreshortening + soft contact shadow
+  const drawRealGlassesOnFace = useCallback(
+    (
+      ctx: CanvasRenderingContext2D,
+      pose: {
+        x: number;
+        y: number;
+        pxPerMm: number;
+        roll: number;
+        yaw: number;
+      },
+      frame: EyewearFrame
+    ) => {
+      const overlay = overlayCanvasRef.current;
+      if (!overlay) return;
 
-  const renderStaticCanvas = useCallback(
-    (img: HTMLImageElement | null) => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
+      // Fixed physical millimeter sizing (locked to frame.totalWidthMm, adapts to face distance)
+      const gWidth = frame.totalWidthMm * pose.pxPerMm;
+      const aspect = overlay.height / (overlay.width || 1);
+      const gHeight = gWidth * aspect;
+      const yawScaleX = Math.max(0.76, Math.cos(pose.yaw * 0.9));
 
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      ctx.translate(pose.x, pose.y);
+      ctx.rotate(pose.roll);
+      ctx.scale(yawScaleX, 1);
 
-      if (mode === "studio") {
-        drawStudioPortrait(ctx, w, h);
-        const anchorX = w * 0.5;
-        const anchorY = h * 0.445 + yOffsetAdjustRef.current;
-        const glassesWidth = w * 0.425 * scaleAdjustRef.current;
-        const glassesHeight = glassesWidth * (200 / 500);
+      // Subtle natural contact shadow on nose bridge & cheeks so frame blends into face
+      ctx.shadowColor = "rgba(18, 20, 24, 0.28)";
+      ctx.shadowBlur = Math.max(6, gWidth * 0.035);
+      ctx.shadowOffsetX = pose.yaw * 6;
+      ctx.shadowOffsetY = Math.max(3, gHeight * 0.06);
 
-        if (img && img.complete) {
-          ctx.drawImage(
-            img,
-            anchorX - glassesWidth / 2,
-            anchorY - glassesHeight * 0.46,
-            glassesWidth,
-            glassesHeight
-          );
-        }
-      } else if (mode === "upload" && uploadedImgElRef.current) {
-        const photo = uploadedImgElRef.current;
-        // Cover-fit uploaded image into canvas
-        const scale = Math.min(w / photo.width, h / photo.height);
-        const drawW = photo.width * scale;
-        const drawH = photo.height * scale;
-        const ox = (w - drawW) / 2;
-        const oy = (h - drawH) / 2;
-
-        ctx.fillStyle = "#0a0d0f";
-        ctx.fillRect(0, 0, w, h);
-        ctx.drawImage(photo, ox, oy, drawW, drawH);
-
-        const m = smoothedMetricsRef.current ?? {
-          x: w * 0.5,
-          y: h * 0.44,
-          width: drawW * 0.62,
-          angle: 0,
-        };
-
-        const gWidth = m.width * scaleAdjustRef.current;
-        const gHeight = gWidth * (200 / 500);
-
-        if (img && img.complete) {
-          ctx.save();
-          ctx.translate(m.x, m.y + yOffsetAdjustRef.current);
-          ctx.rotate(m.angle);
-          ctx.drawImage(
-            img,
-            -gWidth / 2,
-            -gHeight * 0.46,
-            gWidth,
-            gHeight
-          );
-          ctx.restore();
-        }
-      }
+      // Anchor vertically so nose bridge aligns directly over eye-line / bridge
+      ctx.drawImage(overlay, -gWidth / 2, -gHeight * 0.44, gWidth, gHeight);
+      ctx.restore();
     },
-    [mode]
+    []
   );
 
-  useEffect(() => {
-    const img = new Image();
-    img.onload = () => {
-      overlayImgRef.current = img;
-      if (mode === "studio" || mode === "upload") {
-        renderStaticCanvas(img);
-      }
-    };
-    img.src = overlayDataUrl;
-  }, [overlayDataUrl, mode, renderStaticCanvas]);
+  const renderUploadedCanvas = useCallback(() => {
+    const canvas = canvasRef.current;
+    const photo = uploadedImgElRef.current;
+    if (!canvas || !photo) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
 
-  // Re-render studio / upload when sliders move
-  useEffect(() => {
-    if (mode === "studio" || mode === "upload") {
-      renderStaticCanvas(overlayImgRef.current);
+    const w = canvas.width;
+    const h = canvas.height;
+    const scale = Math.min(w / photo.width, h / photo.height);
+    const drawW = photo.width * scale;
+    const drawH = photo.height * scale;
+    const ox = (w - drawW) / 2;
+    const oy = (h - drawH) / 2;
+
+    ctx.fillStyle = "#1d1d1f";
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(photo, ox, oy, drawW, drawH);
+
+    if (smoothedPoseRef.current) {
+      drawRealGlassesOnFace(ctx, smoothedPoseRef.current, activeFrameRef.current);
     }
-  }, [scaleAdjust, yOffsetAdjust, mode, renderStaticCanvas]);
+  }, [drawRealGlassesOnFace]);
+
+  // Process real studio photograph into transparent auto-cropped canvas
+  useEffect(() => {
+    let cancelled = false;
+    const tintHex = outdoorMode
+      ? activeLens.outdoorTintColor
+      : activeLens.tintColor;
+    const tintOpacity = outdoorMode
+      ? activeLens.outdoorTintOpacity
+      : activeLens.tintOpacity;
+
+    loadRealGlassesOverlay(activeFrame.imageUrl, { tintHex, tintOpacity })
+      .then((processed) => {
+        if (cancelled) return;
+        overlayCanvasRef.current = processed;
+        if (mode === "upload" && uploadedImgElRef.current) {
+          renderUploadedCanvas();
+        }
+      })
+      .catch(() => {
+        // ignore load failure
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeFrame.imageUrl, activeLens, outdoorMode, mode, renderUploadedCanvas]);
 
   // Suppress benign MediaPipe WASM C++ INFO logs emitted via console.error
-  // so Next.js dev overlay does not treat TFLite XNNPACK INFO messages as runtime errors.
   useEffect(() => {
     if (!isOpen) return;
     const originalError = console.error;
@@ -421,14 +290,14 @@ export default function VirtualTryOnModal({
 
     async function initCameraAndTracking() {
       setCameraStatus("loading");
-      setStatusMessage("Meminta izin kamera & memuat AI Face Tracking...");
-      smoothedMetricsRef.current = null;
-      setFaceMetrics(null);
+      setStatusMessage("Meminta izin kamera dan memuat face tracking...");
+      smoothedPoseRef.current = null;
+      setFacePose(null);
 
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           throw new Error(
-            "Browser tidak mendukung akses kamera. Gunakan Mode Studio atau Upload Selfie."
+            "Browser tidak mendukung akses kamera. Gunakan tab Upload Selfie."
           );
         }
 
@@ -452,9 +321,8 @@ export default function VirtualTryOnModal({
         await video.play();
 
         setCameraStatus("active");
-        setStatusMessage("Memuat model deteksi titik wajah MediaPipe...");
+        setStatusMessage("Mendeteksi struktur wajah...");
 
-        // Lazy load @mediapipe/tasks-vision only when camera opens
         try {
           const vision = await import("@mediapipe/tasks-vision");
           const filesetResolver = await vision.FilesetResolver.forVisionTasks(
@@ -472,13 +340,11 @@ export default function VirtualTryOnModal({
             }
           );
           if (!cancelled) {
-            setStatusMessage("AR Face Tracking Aktif");
+            setStatusMessage("Kalibrasi milimeter aktif");
           }
         } catch {
           if (!cancelled) {
-            setStatusMessage(
-              "Kamera aktif (Mode Panduan Manual — AI model offline)"
-            );
+            setStatusMessage("Model tracking tidak dapat dimuat (cek koneksi)");
           }
         }
 
@@ -497,7 +363,7 @@ export default function VirtualTryOnModal({
           const cw = canvas.width;
           const ch = canvas.height;
 
-          // Draw mirrored selfie video
+          // Draw mirrored selfie video filling canvas cleanly
           ctx.save();
           ctx.translate(cw, 0);
           ctx.scale(-1, 1);
@@ -519,13 +385,6 @@ export default function VirtualTryOnModal({
           ctx.drawImage(vid, ox, oy, drawW, drawH);
           ctx.restore();
 
-          // Run MediaPipe detection
-          let targetX = cw * 0.5;
-          let targetY = ch * 0.45;
-          let targetW = cw * 0.56;
-          let targetAngle = 0;
-          let detected = false;
-
           if (faceLandmarker && vid.currentTime !== lastVideoTime) {
             lastVideoTime = vid.currentTime;
             try {
@@ -534,108 +393,98 @@ export default function VirtualTryOnModal({
                 performance.now()
               );
               const lm = result?.faceLandmarks?.[0];
-              if (lm && lm.length > 356) {
-                detected = true;
-                // Mirror X coordinates because video is mirrored
+              if (lm && lm.length > 362) {
                 const mapX = (nx: number) => cw - (ox + nx * drawW);
                 const mapY = (ny: number) => oy + ny * drawH;
 
-                const bridge = lm[168];
-                const leftOuter = lm[33];
-                const rightOuter = lm[263];
-                const leftTemple = lm[127];
-                const rightTemple = lm[356];
+                // Accurate Eye Center IPD calibration (iris if available, else eye corner midpoints)
+                const leftEyeX =
+                  lm.length > 473
+                    ? mapX(lm[468].x)
+                    : (mapX(lm[33].x) + mapX(lm[133].x)) / 2;
+                const leftEyeY =
+                  lm.length > 473
+                    ? mapY(lm[468].y)
+                    : (mapY(lm[33].y) + mapY(lm[133].y)) / 2;
+                const rightEyeX =
+                  lm.length > 473
+                    ? mapX(lm[473].x)
+                    : (mapX(lm[362].x) + mapX(lm[263].x)) / 2;
+                const rightEyeY =
+                  lm.length > 473
+                    ? mapY(lm[473].y)
+                    : (mapY(lm[362].y) + mapY(lm[263].y)) / 2;
 
-                const bx = mapX(bridge.x);
-                const by = mapY(bridge.y);
-                const lx = mapX(leftOuter.x);
-                const ly = mapY(leftOuter.y);
-                const rx = mapX(rightOuter.x);
-                const ry = mapY(rightOuter.y);
-                const tlx = mapX(leftTemple.x);
-                const tly = mapY(leftTemple.y);
-                const trx = mapX(rightTemple.x);
-                const tryY = mapY(rightTemple.y);
-
-                const dx = rx - lx;
-                const dy = ry - ly;
-                const eyeSpan = Math.hypot(dx, dy);
-                const templeSpan = Math.hypot(trx - tlx, tryY - tly);
-
-                // SVG rims+endpieces occupy ~80% of the 500px viewBox
-                targetX = bx;
-                targetY = by * 0.35 + ((ly + ry) / 2) * 0.65;
-                targetW = Math.max(templeSpan * 1.32, eyeSpan * 2.28);
-                targetAngle = Math.atan2(dy, dx);
-                // Normalize angle when mirrored
-                if (targetAngle > Math.PI / 2) targetAngle -= Math.PI;
-                if (targetAngle < -Math.PI / 2) targetAngle += Math.PI;
-
-                const faceShape = classifyFaceShape(lm);
-                const pdEstimate = Math.round(
-                  Math.max(56, Math.min(70, 58 + (eyeSpan / cw) * 26))
+                const pdPx = Math.hypot(
+                  rightEyeX - leftEyeX,
+                  rightEyeY - leftEyeY
                 );
+                const pxPerMm = pdPx / AVERAGE_IPD_MM;
 
-                setFaceMetrics({
-                  x: targetX,
-                  y: targetY,
-                  width: targetW,
-                  angle: targetAngle,
-                  estimatedPdMm: pdEstimate,
-                  detectedFaceShape: faceShape,
+                // Nose bridge anchor blended with eye center line
+                const bridgeX = mapX(lm[168].x);
+                const bridgeY = mapY(lm[168].y);
+                const anchorX = bridgeX;
+                const anchorY = bridgeY * 0.35 + ((leftEyeY + rightEyeY) / 2) * 0.65;
+
+                // Head roll angle
+                let roll = Math.atan2(
+                  rightEyeY - leftEyeY,
+                  rightEyeX - leftEyeX
+                );
+                if (roll > Math.PI / 2) roll -= Math.PI;
+                if (roll < -Math.PI / 2) roll += Math.PI;
+
+                // 3D Head Yaw estimation from left/right temple depth & asymmetry
+                const templeLX = mapX(lm[127].x);
+                const templeRX = mapX(lm[356].x);
+                const templeSpanPx = Math.hypot(
+                  templeRX - templeLX,
+                  mapY(lm[356].y) - mapY(lm[127].y)
+                );
+                const faceWidthMm = Math.round(templeSpanPx / (pxPerMm || 1));
+
+                const zDiff = (lm[454]?.z ?? 0) - (lm[234]?.z ?? 0);
+                const yaw = Math.max(-0.55, Math.min(0.55, zDiff * 3.2));
+
+                // Smooth exponential moving average
+                const prev = smoothedPoseRef.current;
+                if (!prev) {
+                  smoothedPoseRef.current = {
+                    x: anchorX,
+                    y: anchorY,
+                    pxPerMm,
+                    roll,
+                    yaw,
+                  };
+                } else {
+                  const alpha = 0.32;
+                  smoothedPoseRef.current = {
+                    x: prev.x + (anchorX - prev.x) * alpha,
+                    y: prev.y + (anchorY - prev.y) * alpha,
+                    pxPerMm: prev.pxPerMm + (pxPerMm - prev.pxPerMm) * alpha,
+                    roll: prev.roll + (roll - prev.roll) * alpha,
+                    yaw: prev.yaw + (yaw - prev.yaw) * alpha,
+                  };
+                }
+
+                setFacePose({
+                  ...smoothedPoseRef.current,
+                  faceWidthMm,
+                  detectedFaceShape: classifyFaceShape(lm),
                 });
               }
             } catch {
-              // skip frame errors
+              // ignore single-frame error
             }
           }
 
-          // Smooth EMA interpolation to eliminate jitter
-          if (detected) {
-            const prev = smoothedMetricsRef.current;
-            if (!prev) {
-              smoothedMetricsRef.current = {
-                x: targetX,
-                y: targetY,
-                width: targetW,
-                angle: targetAngle,
-              };
-            } else {
-              const alpha = 0.35;
-              smoothedMetricsRef.current = {
-                x: prev.x + (targetX - prev.x) * alpha,
-                y: prev.y + (targetY - prev.y) * alpha,
-                width: prev.width + (targetW - prev.width) * alpha,
-                angle: prev.angle + (targetAngle - prev.angle) * alpha,
-              };
-            }
-          }
-
-          const activePose = smoothedMetricsRef.current ?? {
-            x: cw * 0.5,
-            y: ch * 0.45,
-            width: cw * 0.56,
-            angle: 0,
-          };
-
-          const overlayImg = overlayImgRef.current;
-          if (overlayImg && overlayImg.complete) {
-            const gWidth = activePose.width * scaleAdjustRef.current;
-            const gHeight = gWidth * (200 / 500);
-            ctx.save();
-            ctx.translate(
-              activePose.x,
-              activePose.y + yOffsetAdjustRef.current
+          if (smoothedPoseRef.current) {
+            drawRealGlassesOnFace(
+              ctx,
+              smoothedPoseRef.current,
+              activeFrameRef.current
             );
-            ctx.rotate(activePose.angle);
-            ctx.drawImage(
-              overlayImg,
-              -gWidth / 2,
-              -gHeight * 0.46,
-              gWidth,
-              gHeight
-            );
-            ctx.restore();
           }
 
           rafId = requestAnimationFrame(renderFrame);
@@ -648,7 +497,7 @@ export default function VirtualTryOnModal({
           setStatusMessage(
             err instanceof Error
               ? err.message
-              : "Akses kamera ditolak. Silakan gunakan Mode Studio atau Upload Foto."
+              : "Akses kamera ditolak. Silakan gunakan tab Upload Selfie."
           );
         }
       }
@@ -670,16 +519,16 @@ export default function VirtualTryOnModal({
         }
       }
     };
-  }, [isOpen, mode]);
+  }, [isOpen, mode, drawRealGlassesOnFace]);
 
-  // Handle Photo Selfie Upload + MediaPipe IMAGE mode detection
+  // Handle Photo Selfie Upload + Fixed Millimeter Calibration in IMAGE mode
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     const url = URL.createObjectURL(file);
     setUploadedImageUrl(url);
-    setStatusMessage("Mendeteksi posisi wajah pada foto...");
+    setStatusMessage("Mendeteksi struktur wajah dan kalibrasi ukuran...");
 
     const img = new Image();
     img.onload = async () => {
@@ -694,12 +543,7 @@ export default function VirtualTryOnModal({
       const ox = (w - drawW) / 2;
       const oy = (h - drawH) / 2;
 
-      smoothedMetricsRef.current = {
-        x: w * 0.5,
-        y: h * 0.44,
-        width: drawW * 0.46,
-        angle: 0,
-      };
+      smoothedPoseRef.current = null;
 
       try {
         const vision = await import("@mediapipe/tasks-vision");
@@ -719,48 +563,47 @@ export default function VirtualTryOnModal({
         );
         const res = landmarker.detect(img);
         const lm = res?.faceLandmarks?.[0];
-        if (lm && lm.length > 356) {
+        if (lm && lm.length > 362) {
+          const lx = ox + ((lm[33].x + lm[133].x) / 2) * drawW;
+          const ly = oy + ((lm[33].y + lm[133].y) / 2) * drawH;
+          const rx = ox + ((lm[362].x + lm[263].x) / 2) * drawW;
+          const ry = oy + ((lm[362].y + lm[263].y) / 2) * drawH;
+          const pdPx = Math.hypot(rx - lx, ry - ly);
+          const pxPerMm = pdPx / AVERAGE_IPD_MM;
+
           const bx = ox + lm[168].x * drawW;
           const by = oy + lm[168].y * drawH;
-          const lx = ox + lm[33].x * drawW;
-          const ly = oy + lm[33].y * drawH;
-          const rx = ox + lm[263].x * drawW;
-          const ry = oy + lm[263].y * drawH;
-          const tlx = ox + lm[127].x * drawW;
-          const tly = oy + lm[127].y * drawH;
-          const trx = ox + lm[356].x * drawW;
-          const tryY = oy + lm[356].y * drawH;
-          const dx = rx - lx;
-          const dy = ry - ly;
-          const eyeSpan = Math.hypot(dx, dy);
-          const templeSpan = Math.hypot(trx - tlx, tryY - tly);
-          const computedW = Math.max(templeSpan * 1.32, eyeSpan * 2.28);
-          const computedY = by * 0.35 + ((ly + ry) / 2) * 0.65;
+          const anchorY = by * 0.35 + ((ly + ry) / 2) * 0.65;
+          const roll = Math.atan2(ry - ly, rx - lx);
 
-          smoothedMetricsRef.current = {
+          const templeSpanPx = Math.hypot(
+            (lm[356].x - lm[127].x) * drawW,
+            (lm[356].y - lm[127].y) * drawH
+          );
+          const faceWidthMm = Math.round(templeSpanPx / (pxPerMm || 1));
+
+          smoothedPoseRef.current = {
             x: bx,
-            y: computedY,
-            width: computedW,
-            angle: Math.atan2(dy, dx),
+            y: anchorY,
+            pxPerMm,
+            roll,
+            yaw: 0,
           };
-          setFaceMetrics({
-            x: bx,
-            y: computedY,
-            width: computedW,
-            angle: Math.atan2(dy, dx),
-            estimatedPdMm: 62,
+          setFacePose({
+            ...smoothedPoseRef.current,
+            faceWidthMm,
             detectedFaceShape: classifyFaceShape(lm),
           });
-          setStatusMessage("Wajah terdeteksi otomatis");
+          setStatusMessage("Ukuran frame terkalibrasi otomatis");
         } else {
-          setStatusMessage("Gunakan slider Atur Posisi untuk penyesuaian");
+          setStatusMessage("Wajah tidak terdeteksi. Gunakan foto tampak depan.");
         }
         landmarker.close();
       } catch {
-        setStatusMessage("Foto dimuat — sesuaikan posisi dengan slider");
+        setStatusMessage("Gagal mendeteksi wajah pada foto.");
       }
 
-      renderStaticCanvas(overlayImgRef.current);
+      renderUploadedCanvas();
     };
     img.src = url;
   };
@@ -778,50 +621,48 @@ export default function VirtualTryOnModal({
 
   if (!isOpen) return null;
 
-  const activeLens =
-    LENS_OPTIONS.find((l) => l.id === lensType) ?? LENS_OPTIONS[0];
   const totalPrice = activeFrame.price + activeLens.extraPrice;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-primary-ink/60 backdrop-blur-md p-0 sm:p-4 lg:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-primary-ink/65 p-0 sm:p-4 lg:p-6"
       role="dialog"
       aria-modal="true"
-      aria-label="JH Optik Virtual Try-On Studio"
+      aria-label="JH Optik Virtual Try-On"
     >
-      <div className="relative flex h-[100dvh] w-full max-w-[1160px] flex-col overflow-hidden rounded-none bg-paper sm:h-auto sm:max-h-[94vh] sm:rounded-[28px]">
-        {/* Top Modal Header */}
-        <div className="flex flex-col gap-2.5 border-b border-hairline/70 bg-faded-surface/95 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
+      <div className="relative flex h-[100dvh] w-full max-w-[1120px] flex-col overflow-hidden bg-paper sm:h-auto sm:max-h-[94vh] sm:rounded-[20px]">
+        {/* Header */}
+        <div className="flex flex-col gap-2.5 border-b border-hairline bg-paper px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <img
                 src="/logo-jh-optik.png"
                 alt="JH Optik"
-                className="h-7 w-7 rounded-lg object-contain"
+                width={28}
+                height={28}
+                className="h-7 w-7 object-contain"
               />
-              <span className="font-apple-display text-[17px] font-semibold tracking-[-0.02em] text-primary-ink">
-                JH Optik Studio
+              <span className="font-apple-display text-[16px] font-semibold text-primary-ink">
+                Virtual Try-On JH Optik
               </span>
             </div>
 
             <button
               type="button"
               onClick={onClose}
-              aria-label="Tutup Studio Try-On"
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-cool-wash text-primary-ink hover:bg-hairline transition-colors cursor-pointer sm:hidden"
+              aria-label="Tutup Virtual Try-On"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-canvas text-primary-ink hover:bg-cool-wash cursor-pointer sm:hidden"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
-          {/* Mode Tabs (Apple Segmented Pills) */}
-          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
             {(
               [
                 { id: "camera", label: "Live Kamera", icon: Camera },
                 { id: "upload", label: "Upload Selfie", icon: Upload },
-                { id: "studio", label: "Model Demo", icon: UserCheck },
-                { id: "3d", label: "3D 360°", icon: Box },
+                { id: "3d", label: "Inspeksi 3D", icon: Box },
               ] as const
             ).map((tab) => {
               const Icon = tab.icon;
@@ -831,13 +672,13 @@ export default function VirtualTryOnModal({
                   key={tab.id}
                   type="button"
                   onClick={() => setMode(tab.id)}
-                  className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
+                  className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-medium transition-colors cursor-pointer ${
                     active
                       ? "bg-primary-ink text-paper"
-                      : "bg-cool-wash/80 text-deep-gray hover:bg-cool-wash"
+                      : "bg-canvas text-deep-gray hover:bg-cool-wash"
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
+                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{tab.label}</span>
                 </button>
               );
@@ -847,36 +688,29 @@ export default function VirtualTryOnModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Tutup Studio Try-On"
-            className="hidden h-9 w-9 items-center justify-center rounded-full bg-cool-wash text-primary-ink hover:bg-hairline transition-colors cursor-pointer sm:flex"
+            aria-label="Tutup Virtual Try-On"
+            className="hidden h-10 w-10 items-center justify-center rounded-full bg-canvas text-primary-ink hover:bg-cool-wash cursor-pointer sm:flex"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Main Content Grid */}
+        {/* Main Content */}
         <div className="grid flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-12">
-          {/* Left Stage: Camera / Upload / Studio / 3D Viewer */}
-          <div className="relative flex flex-col bg-canvas p-4 sm:p-5 lg:col-span-7">
+          {/* Left Viewport */}
+          <div className="flex flex-col bg-canvas p-4 sm:p-5 lg:col-span-7">
             {mode === "3d" ? (
               <Glasses3DViewer
                 frame={activeFrame}
                 variant={activeVariant}
                 lensType={lensType}
                 outdoorMode={outdoorMode}
-                heightClass="h-[310px] sm:h-[420px] lg:h-[470px]"
+                heightClass="h-[320px] sm:h-[430px] lg:h-[480px]"
               />
             ) : (
-              <div className="relative flex h-[310px] sm:h-[420px] lg:h-[470px] w-full items-center justify-center overflow-hidden rounded-[28px] bg-primary-ink">
-                {/* Hidden video element for MediaPipe stream */}
-                <video
-                  ref={videoRef}
-                  playsInline
-                  muted
-                  className="hidden"
-                />
+              <div className="relative flex h-[320px] sm:h-[430px] lg:h-[480px] w-full items-center justify-center overflow-hidden rounded-[16px] bg-primary-ink">
+                <video ref={videoRef} playsInline muted className="hidden" />
 
-                {/* Main Composite Canvas */}
                 <canvas
                   ref={canvasRef}
                   width={800}
@@ -886,7 +720,6 @@ export default function VirtualTryOnModal({
                   }`}
                 />
 
-                {/* Snapshot flash effect */}
                 {snapshotFlash && (
                   <div className="pointer-events-none absolute inset-0 bg-paper/80" />
                 )}
@@ -894,19 +727,17 @@ export default function VirtualTryOnModal({
                 {/* Upload Empty State */}
                 {mode === "upload" && !uploadedImageUrl && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center bg-canvas p-6 text-center">
-                    <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-paper">
-                      <Upload className="h-6 w-6 text-primary-ink" />
-                    </div>
-                    <p className="font-apple-display text-[22px] font-semibold text-primary-ink">
-                      Unggah Foto Selfie Anda
+                    <p className="font-apple-display text-[20px] font-semibold text-primary-ink">
+                      Unggah foto tampak depan
                     </p>
                     <p className="mt-2 max-w-sm text-[14px] text-mid-gray">
-                      Diproses 100% di browser Anda untuk privasi penuh. Cocok
-                      digunakan saat ruangan minim cahaya.
+                      Ukuran frame ({activeFrame.totalWidthMm} mm) akan
+                      dikalibrasi otomatis mengikuti proporsi wajah pada foto
+                      Anda. Foto diproses langsung di browser.
                     </p>
-                    <label className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-full bg-electric-blue px-6 py-2.5 text-[15px] font-medium text-paper transition-opacity hover:opacity-90">
-                      <Upload className="h-4 w-4" />
-                      Pilih Foto
+                    <label className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-primary-ink px-6 py-2.5 text-[14px] font-medium text-paper hover:opacity-90">
+                      <Upload className="h-4 w-4" aria-hidden="true" />
+                      Pilih Foto Selfie
                       <input
                         type="file"
                         accept="image/*"
@@ -917,113 +748,92 @@ export default function VirtualTryOnModal({
                   </div>
                 )}
 
-                {/* Camera Loading Overlay */}
+                {/* Camera Loading State */}
                 {mode === "camera" && cameraStatus === "loading" && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center bg-primary-ink/90 p-6 text-center text-paper">
-                    <Loader2 className="mb-3 h-7 w-7 animate-spin text-electric-blue" />
-                    <p className="text-[14px] font-medium text-paper">
-                      Mengaktifkan Kamera AR
+                    <Loader2
+                      className="mb-3 h-7 w-7 animate-spin text-paper"
+                      aria-hidden="true"
+                    />
+                    <p className="text-[14px] font-medium">
+                      Menyiapkan Kamera Try-On
                     </p>
-                    <p className="mt-1.5 text-[13px] text-cool-wash/80">
+                    <p className="mt-1 text-[13px] text-cool-wash/80">
                       {statusMessage}
                     </p>
                   </div>
                 )}
 
-                {/* Camera Error Fallback Overlay */}
+                {/* Camera Error State */}
                 {mode === "camera" && cameraStatus === "error" && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center bg-primary-ink p-6 text-center text-paper">
-                    <AlertCircle className="mb-3 h-8 w-8 text-electric-blue" />
-                    <p className="font-apple-display text-[20px] font-semibold text-paper">
-                      Kamera Tidak Tersedia
+                    <AlertCircle
+                      className="mb-3 h-8 w-8 text-paper"
+                      aria-hidden="true"
+                    />
+                    <p className="font-apple-display text-[19px] font-semibold">
+                      Akses kamera tidak tersedia
                     </p>
                     <p className="mt-2 max-w-md text-[14px] text-cool-wash/80">
                       {statusMessage}
                     </p>
-                    <div className="mt-5 flex flex-wrap justify-center gap-2.5">
-                      <button
-                        type="button"
-                        onClick={() => setMode("studio")}
-                        className="rounded-full bg-electric-blue px-5 py-2.5 text-[14px] font-medium text-paper cursor-pointer"
-                      >
-                        Gunakan Model Demo
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setMode("upload")}
-                        className="rounded-full border border-paper/40 px-5 py-2.5 text-[14px] text-paper hover:bg-paper/10 cursor-pointer"
-                      >
-                        Upload Foto Selfie
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setMode("upload")}
+                      className="mt-5 min-h-[44px] rounded-full bg-paper px-6 py-2.5 text-[14px] font-medium text-primary-ink cursor-pointer"
+                    >
+                      Upload Foto Selfie
+                    </button>
                   </div>
                 )}
 
-                {/* Top Status Pill & Face Analysis Badge */}
-                {(mode === "camera" && cameraStatus === "active") ||
-                mode === "studio" ||
-                (mode === "upload" && uploadedImageUrl) ? (
+                {/* Top Calibration Readout (Fixed mm Fit Indicator) */}
+                {((mode === "camera" && cameraStatus === "active") ||
+                  (mode === "upload" && uploadedImageUrl)) && (
                   <div className="pointer-events-none absolute top-3.5 right-3.5 left-3.5 flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-full bg-primary-ink/70 px-3 py-1 text-[11px] font-medium text-paper backdrop-blur-md">
-                      {mode === "studio"
-                        ? "Mode Studio Demo"
-                        : statusMessage || "AR Tracking Aktif"}
+                    <span className="rounded-full bg-primary-ink/75 px-3 py-1 text-[12px] font-medium text-paper">
+                      {facePose
+                        ? `Lebar frame ${activeFrame.totalWidthMm} mm (${getFitEvaluation(
+                            activeFrame.totalWidthMm,
+                            facePose.faceWidthMm
+                          )})`
+                        : statusMessage || "Arahkan wajah ke kamera"}
                     </span>
-
-                    {faceMetrics && mode !== "studio" && (
-                      <div className="flex items-center gap-1.5 rounded-full bg-primary-ink/70 px-3 py-1 text-[11px] font-medium text-paper backdrop-blur-md">
-                        <Sparkles className="h-3.5 w-3.5 text-electric-blue" />
-                        <span>
-                          Wajah {faceMetrics.detectedFaceShape} • PD ~
-                          {faceMetrics.estimatedPdMm}mm
-                        </span>
-                      </div>
+                    {facePose && (
+                      <span className="rounded-full bg-primary-ink/75 px-3 py-1 text-[12px] text-paper">
+                        Wajah {facePose.detectedFaceShape}
+                      </span>
                     )}
                   </div>
-                ) : null}
+                )}
 
-                {/* Bottom Action Strip on Canvas */}
+                {/* Bottom Controls (No manual resize sliders — size is fixed to real mm!) */}
                 <div className="absolute right-3.5 bottom-3.5 left-3.5 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setOutdoorMode((v) => !v)}
-                      className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-medium backdrop-blur-md cursor-pointer ${
-                        outdoorMode
-                          ? "bg-electric-blue text-paper"
-                          : "bg-primary-ink/70 text-paper hover:bg-primary-ink/85"
-                      }`}
-                    >
-                      {outdoorMode ? (
-                        <>
-                          <Sun className="h-3.5 w-3.5" />
-                          UV Outdoor
-                        </>
-                      ) : (
-                        <>
-                          <Monitor className="h-3.5 w-3.5" />
-                          Indoor
-                        </>
-                      )}
-                    </button>
+                  <button
+                    type="button"
+                    onClick={() => setOutdoorMode((v) => !v)}
+                    className={`flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-1.5 text-[12px] font-medium cursor-pointer ${
+                      outdoorMode
+                        ? "bg-paper text-primary-ink"
+                        : "bg-primary-ink/75 text-paper hover:bg-primary-ink"
+                    }`}
+                  >
+                    {outdoorMode ? (
+                      <>
+                        <Sun className="h-3.5 w-3.5" aria-hidden="true" />
+                        Simulasi UV Outdoor
+                      </>
+                    ) : (
+                      <>
+                        <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
+                        Mode Indoor
+                      </>
+                    )}
+                  </button>
 
-                    <button
-                      type="button"
-                      onClick={() => setShowFineTune((v) => !v)}
-                      className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-medium backdrop-blur-md cursor-pointer ${
-                        showFineTune
-                          ? "bg-electric-blue text-paper"
-                          : "bg-primary-ink/70 text-paper hover:bg-primary-ink/85"
-                      }`}
-                    >
-                      <SlidersHorizontal className="h-3.5 w-3.5" />
-                      Atur Posisi
-                    </button>
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-2">
                     {mode === "upload" && uploadedImageUrl && (
-                      <label className="cursor-pointer rounded-full bg-primary-ink/70 px-3.5 py-1.5 text-[12px] font-medium text-paper backdrop-blur-md hover:bg-primary-ink/85">
+                      <label className="flex min-h-[40px] cursor-pointer items-center rounded-full bg-primary-ink/75 px-4 py-1.5 text-[12px] font-medium text-paper hover:bg-primary-ink">
                         Ganti Foto
                         <input
                           type="file"
@@ -1037,76 +847,25 @@ export default function VirtualTryOnModal({
                     <button
                       type="button"
                       onClick={handleDownloadSnapshot}
-                      className="flex items-center gap-1.5 rounded-full bg-paper/90 px-3.5 py-1.5 text-[12px] font-medium text-primary-ink backdrop-blur-md hover:bg-paper cursor-pointer"
+                      className="flex min-h-[40px] items-center gap-1.5 rounded-full bg-paper px-4 py-1.5 text-[12px] font-medium text-primary-ink hover:bg-cool-wash cursor-pointer"
                     >
-                      <Download className="h-3.5 w-3.5" />
-                      Simpan
+                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                      Simpan Foto
                     </button>
                   </div>
                 </div>
               </div>
             )}
 
-            {/* Fine-Tune Sliders Drawer */}
-            {showFineTune && mode !== "3d" && (
-              <div className="mt-3 grid grid-cols-1 gap-3 rounded-[20px] bg-paper p-4 sm:grid-cols-2">
-                <div>
-                  <div className="mb-1.5 flex justify-between text-[12px]">
-                    <span className="font-medium text-primary-ink">
-                      Ukuran Frame
-                    </span>
-                    <span className="text-mid-gray">
-                      {Math.round(scaleAdjust * 100)}%
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0.7}
-                    max={1.6}
-                    step={0.02}
-                    value={scaleAdjust}
-                    onChange={(e) => setScaleAdjust(parseFloat(e.target.value))}
-                    className="apple-range w-full"
-                  />
-                </div>
-                <div>
-                  <div className="mb-1.5 flex justify-between text-[12px]">
-                    <span className="font-medium text-primary-ink">
-                      Posisi Vertikal
-                    </span>
-                    <span className="text-mid-gray">
-                      {yOffsetAdjust > 0 ? `+${yOffsetAdjust}` : yOffsetAdjust}px
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={-40}
-                    max={40}
-                    step={1}
-                    value={yOffsetAdjust}
-                    onChange={(e) =>
-                      setYOffsetAdjust(parseInt(e.target.value, 10))
-                    }
-                    className="apple-range w-full"
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Live Frame Switcher Carousel */}
-            <div className="mt-3.5">
+            {/* Real Photo Frame Switcher Bar */}
+            <div className="mt-4">
               <p className="mb-2 text-[12px] font-medium text-mid-gray">
-                Ganti model frame langsung ({FRAMES.length} model)
+                Bandingkan model frame asli (ukuran otomatis sesuai spesifikasi
+                mm)
               </p>
-              <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {FRAMES.map((item) => {
                   const selected = item.id === activeFrame.id;
-                  const thumbUrl = frameSvgToDataUrl({
-                    shape: item.shape,
-                    frameHex: item.variants[0].frameHex,
-                    accentHex: item.variants[0].accentHex,
-                    lensType: "standar",
-                  });
                   return (
                     <button
                       key={item.id}
@@ -1115,19 +874,24 @@ export default function VirtualTryOnModal({
                         setActiveFrame(item);
                         setVariantIdx(0);
                       }}
-                      className={`flex min-w-[112px] flex-col items-center rounded-[18px] p-2.5 text-center transition-colors cursor-pointer ${
+                      className={`flex flex-col items-center rounded-[14px] bg-paper p-2.5 text-center transition-colors cursor-pointer ${
                         selected
-                          ? "bg-paper ring-2 ring-electric-blue"
-                          : "bg-paper/70 hover:bg-paper"
+                          ? "ring-2 ring-primary-ink"
+                          : "hover:bg-paper/80"
                       }`}
                     >
                       <img
-                        src={thumbUrl}
+                        src={item.imageUrl}
                         alt={item.name}
-                        className="h-9 w-22 object-contain"
+                        width={100}
+                        height={44}
+                        className="h-10 w-full object-contain"
                       />
-                      <span className="mt-1 max-w-[96px] truncate text-[11px] font-medium text-primary-ink">
-                        {item.shapeLabel}
+                      <span className="mt-1 text-[12px] font-medium text-primary-ink">
+                        {item.name}
+                      </span>
+                      <span className="text-[11px] text-mid-gray">
+                        {item.totalWidthMm} mm
                       </span>
                     </button>
                   );
@@ -1136,89 +900,65 @@ export default function VirtualTryOnModal({
             </div>
           </div>
 
-          {/* Right Configuration & Conversion Panel */}
+          {/* Right Configuration Panel */}
           <div className="flex flex-col justify-between bg-paper p-5 sm:p-6 lg:col-span-5">
             <div className="space-y-5">
-              {/* Frame Header */}
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[12px] font-medium text-ember">
-                    {activeFrame.packageLabel}
+                  <span className="text-[12px] font-medium text-mid-gray">
+                    {activeFrame.sku} • {activeFrame.packageLabel}
                   </span>
-                  <span className="rounded-full bg-canvas px-3 py-1 text-[11px] font-medium text-mid-gray">
-                    {activeFrame.dimensions.lensWidth}-
-                    {activeFrame.dimensions.bridge}-
-                    {activeFrame.dimensions.temple} mm
+                  <span className="rounded-full bg-canvas px-3 py-1 text-[11px] font-medium text-primary-ink">
+                    {activeFrame.totalWidthMm} mm ({activeFrame.fitLabel})
                   </span>
                 </div>
-                <h3 className="font-apple-display mt-1 text-[24px] font-semibold tracking-[-0.015em] text-primary-ink">
+                <h3 className="font-apple-display mt-1 text-[24px] font-semibold text-primary-ink">
                   {activeFrame.name}
                 </h3>
                 <p className="mt-1 text-[14px] text-mid-gray">
-                  {activeFrame.tagline}
+                  Dimensi {activeFrame.dimensions.lensWidth}-
+                  {activeFrame.dimensions.bridge}-
+                  {activeFrame.dimensions.temple} mm •{" "}
+                  {activeFrame.dimensions.weightGrams} gram
                 </p>
               </div>
 
-              {/* Face Shape Fit Check */}
-              <div className="rounded-[20px] bg-canvas p-3.5">
+              <div className="rounded-[14px] bg-canvas p-3.5 text-[13px] text-mid-gray">
+                Ukuran frame pada preview dikunci sesuai dimensi fisik{" "}
+                <strong className="font-medium text-primary-ink">
+                  {activeFrame.totalWidthMm} mm
+                </strong>{" "}
+                agar Anda melihat proporsi asli saat dipakai di wajah.
+              </div>
+
+              {/* Face Shape Compatibility */}
+              <div>
                 <span className="text-[12px] font-medium text-mid-gray">
-                  Cocok untuk bentuk wajah
+                  Rekomendasi bentuk wajah
                 </span>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {activeFrame.faceShapes.map((fs) => {
-                    const isMatch = faceMetrics?.detectedFaceShape === fs;
+                    const isMatch = facePose?.detectedFaceShape === fs;
                     return (
                       <span
                         key={fs}
                         className={`rounded-full px-3 py-1 text-[12px] font-medium ${
                           isMatch
-                            ? "bg-electric-blue text-paper"
-                            : "bg-paper text-primary-ink"
+                            ? "bg-primary-ink text-paper"
+                            : "bg-canvas text-primary-ink"
                         }`}
                       >
-                        {fs} {isMatch ? "✓ Cocok" : ""}
+                        {fs} {isMatch ? "(Cocok)" : ""}
                       </span>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Color Variant Picker */}
-              <div>
-                <div className="mb-2 flex items-center justify-between">
-                  <span className="text-[12px] font-medium text-mid-gray">
-                    Warna Frame
-                  </span>
-                  <span className="text-[13px] font-medium text-primary-ink">
-                    {activeVariant.name}
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {activeFrame.variants.map((v, idx) => (
-                    <button
-                      key={v.id}
-                      type="button"
-                      onClick={() => setVariantIdx(idx)}
-                      className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
-                        idx === variantIdx
-                          ? "bg-primary-ink text-paper"
-                          : "bg-canvas text-primary-ink hover:bg-cool-wash"
-                      }`}
-                    >
-                      <span
-                        className="h-3.5 w-3.5 rounded-full border border-paper/50"
-                        style={{ backgroundColor: v.frameHex }}
-                      />
-                      <span>{v.name}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Lens Upgrade Selector */}
+              {/* Lens Upgrade */}
               <div>
                 <span className="mb-2 block text-[12px] font-medium text-mid-gray">
-                  Simulasi & Paket Lensa
+                  Opsi Lensa
                 </span>
                 <div className="grid grid-cols-2 gap-2">
                   {LENS_OPTIONS.slice(0, 4).map((lens) => {
@@ -1228,9 +968,9 @@ export default function VirtualTryOnModal({
                         key={lens.id}
                         type="button"
                         onClick={() => setLensType(lens.id)}
-                        className={`flex flex-col items-start rounded-[18px] p-3 text-left transition-colors cursor-pointer ${
+                        className={`flex flex-col items-start rounded-[14px] p-3 text-left transition-colors cursor-pointer ${
                           selected
-                            ? "bg-canvas ring-2 ring-electric-blue"
+                            ? "bg-canvas ring-2 ring-primary-ink"
                             : "bg-canvas/60 hover:bg-canvas"
                         }`}
                       >
@@ -1248,10 +988,10 @@ export default function VirtualTryOnModal({
                 </div>
               </div>
 
-              {/* Branch Selector for WhatsApp */}
+              {/* Branch Selection */}
               <div>
                 <span className="mb-2 block text-[12px] font-medium text-mid-gray">
-                  Cabang Cek Mata Gratis
+                  Cabang cek mata gratis
                 </span>
                 <div className="grid grid-cols-2 gap-2">
                   {BRANCHES.map((branch) => (
@@ -1259,7 +999,7 @@ export default function VirtualTryOnModal({
                       key={branch.id}
                       type="button"
                       onClick={() => setSelectedBranch(branch.id)}
-                      className={`rounded-full px-3.5 py-2 text-center text-[12px] font-medium transition-colors cursor-pointer ${
+                      className={`min-h-[42px] rounded-full px-3.5 py-2 text-center text-[13px] font-medium transition-colors cursor-pointer ${
                         selectedBranch === branch.id
                           ? "bg-primary-ink text-paper"
                           : "bg-canvas text-primary-ink hover:bg-cool-wash"
@@ -1272,18 +1012,18 @@ export default function VirtualTryOnModal({
               </div>
             </div>
 
-            {/* Bottom Price & Conversion CTA */}
-            <div className="mt-6 border-t border-hairline/70 pt-4">
+            {/* Bottom CTA */}
+            <div className="mt-6 border-t border-hairline pt-4">
               <div className="mb-3 flex items-baseline justify-between">
                 <div>
                   <span className="block text-[12px] text-mid-gray">
                     Estimasi Paket Lengkap
                   </span>
                   <span className="text-[13px] font-medium text-primary-ink">
-                    Frame + {activeLens.shortName}
+                    {activeFrame.name} + Lensa {activeLens.shortName}
                   </span>
                 </div>
-                <span className="font-apple-display text-[24px] font-semibold tracking-[-0.02em] text-primary-ink">
+                <span className="font-apple-display text-[22px] font-semibold text-primary-ink">
                   {formatIDR(totalPrice)}
                 </span>
               </div>
@@ -1299,10 +1039,10 @@ export default function VirtualTryOnModal({
                 })}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-electric-blue px-6 py-3.5 text-[15px] font-medium text-paper transition-opacity hover:opacity-90"
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-primary-ink px-6 py-3 text-[15px] font-medium text-paper transition-opacity hover:opacity-90"
               >
-                <MessageCircle className="h-4 w-4" />
-                Tanya Stok & Booking via WhatsApp
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                Tanya Stok &amp; Booking via WhatsApp
               </a>
             </div>
           </div>

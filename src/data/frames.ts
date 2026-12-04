@@ -1,12 +1,4 @@
-export type FrameShape =
-  | "round"
-  | "square"
-  | "cat-eye"
-  | "aviator"
-  | "geometric"
-  | "clip-on"
-  | "browline"
-  | "oval";
+export type FrameShape = "round" | "square" | "cat-eye" | "aviator";
 
 export type FaceShape = "Bulat" | "Oval" | "Kotak" | "Diamond";
 
@@ -34,12 +26,13 @@ export interface EyewearFrame {
   tagline: string;
   shape: FrameShape;
   shapeLabel: string;
+  imageUrl: string;
   price: number;
   packageTier: PackageTier;
   packageLabel: string;
-  rating: number;
-  reviewCount: number;
   faceShapes: FaceShape[];
+  totalWidthMm: number;
+  fitLabel: "Ramping" | "Medium" | "Lebar";
   dimensions: {
     lensWidth: number;
     bridge: number;
@@ -49,7 +42,6 @@ export interface EyewearFrame {
   material: string;
   variants: FrameVariant[];
   inStock: boolean;
-  badge?: string;
   description: string;
 }
 
@@ -87,80 +79,80 @@ export const LENS_OPTIONS: LensOption[] = [
     name: "Lensa Standar Anti-Refleksi",
     shortName: "Standar",
     extraPrice: 0,
-    tagline: "Jernih & ringan untuk aktivitas harian",
+    tagline: "Jernih dan ringan untuk pemakaian harian",
     description:
       "Lensa Single Vision dengan lapisan multi-coating anti-silau standar. Sudah termasuk dalam paket dasar frame JH Optik.",
-    bestFor: "Pemakaian santai & membaca buku",
+    bestFor: "Aktivitas santai dan membaca buku",
     uvProtection: "UV 380",
     blueLightBlock: "15%",
-    tintColor: "#e8f8fa",
-    tintOpacity: 0.08,
-    outdoorTintColor: "#e8f8fa",
-    outdoorTintOpacity: 0.08,
+    tintColor: "#eef6fa",
+    tintOpacity: 0.06,
+    outdoorTintColor: "#eef6fa",
+    outdoorTintOpacity: 0.06,
   },
   {
     id: "blueray",
     name: "Lensa Blueray (Anti-Radiasi Layar)",
     shortName: "Blueray",
     extraPrice: 120000,
-    tagline: "Redam sinar biru laptop & smartphone",
+    tagline: "Menyaring sinar biru dari laptop dan ponsel",
     description:
-      "Menyaring sinar biru berenergi tinggi dari layar monitor dan HP agar mata tidak cepat lelah, kering, atau perih saat lembur.",
-    bestFor: "Mahasiswa, programmer, & pekerja kantoran",
+      "Membantu mengurangi kelelahan mata, rasa perih, dan silau saat bekerja lama di depan monitor maupun layar ponsel.",
+    bestFor: "Mahasiswa, desainer, dan pekerja kantoran",
     uvProtection: "UV 400",
     blueLightBlock: "90%",
-    tintColor: "#1dd8e1",
-    tintOpacity: 0.12,
-    outdoorTintColor: "#1dd8e1",
-    outdoorTintOpacity: 0.14,
+    tintColor: "#b8d8f8",
+    tintOpacity: 0.14,
+    outdoorTintColor: "#b8d8f8",
+    outdoorTintOpacity: 0.16,
   },
   {
     id: "photochromic",
     name: "Lensa Photochromic (Adaptif UV)",
     shortName: "Photochromic",
     extraPrice: 175000,
-    tagline: "Bening di dalam ruangan, gelap otomatis di bawah matahari",
+    tagline: "Bening di dalam ruangan, gelap otomatis saat terkena matahari",
     description:
-      "Berubah warna menjadi gelap seketika saat terkena sinar UV matahari di luar ruangan, melindungi mata dari silau tanpa perlu ganti sunglasses.",
-    bestFor: "Pengendara motor & aktivitas outdoor",
-    uvProtection: "UV 400 (100%)",
+      "Beradaptasi otomatis terhadap paparan sinar UV di luar ruangan sehingga mata tetap nyaman tanpa perlu berganti sunglasses.",
+    bestFor: "Pengendara motor dan aktivitas luar ruangan",
+    uvProtection: "UV 400",
     blueLightBlock: "35%",
     tintColor: "#d9e2e5",
-    tintOpacity: 0.1,
-    outdoorTintColor: "#161c20",
-    outdoorTintOpacity: 0.62,
+    tintOpacity: 0.08,
+    outdoorTintColor: "#1a1d21",
+    outdoorTintOpacity: 0.58,
   },
   {
     id: "bluecromic",
-    name: "Lensa Bluecromic (2-in-1 Terbaik)",
+    name: "Lensa Bluecromic (Anti-Radiasi + Adaptif UV)",
     shortName: "Bluecromic",
     extraPrice: 245000,
-    tagline: "Perlindungan ganda: Anti-Radiasi Layar + Adaptif UV",
+    tagline: "Perlindungan ganda untuk layar dan sinar matahari",
     description:
-      "Pilihan paling favorit pelanggan JH Optik. Menggabungkan filter anti-radiasi sinar biru di depan layar dan transisi gelap otomatis saat di luar ruangan.",
-    bestFor: "Mobilitas tinggi: kuliah, kerja layar, & berkendara",
-    uvProtection: "UV 400 (100%)",
+      "Menggabungkan filter sinar biru untuk penggunaan layar di dalam ruangan sekaligus transisi gelap otomatis saat berada di bawah sinar matahari.",
+    bestFor: "Mobilitas tinggi: kuliah, kerja layar, dan berkendara",
+    uvProtection: "UV 400",
     blueLightBlock: "95%",
-    tintColor: "#1dd8e1",
-    tintOpacity: 0.13,
-    outdoorTintColor: "#121a1e",
-    outdoorTintOpacity: 0.68,
+    tintColor: "#b8d8f8",
+    tintOpacity: 0.12,
+    outdoorTintColor: "#14181d",
+    outdoorTintOpacity: 0.64,
   },
   {
     id: "progressive",
-    name: "Lensa Progressive (Jauh & Dekat)",
+    name: "Lensa Progressive (Jauh dan Dekat)",
     shortName: "Progressive",
     extraPrice: 450000,
-    tagline: "Fokus mulus jarak jauh, menengah, hingga baca tanpa garis batas",
+    tagline: "Transisi fokus mulus jarak jauh, menengah, hingga baca",
     description:
-      "Dirancang presisi untuk usia 40+ agar dapat melihat jelas di segala jarak tanpa perlu lepas-pasang kacamata baca.",
-    bestFor: "Usia 40+ & eksekutif aktif",
+      "Dirancang tanpa garis batas untuk usia 40 tahun ke atas agar penglihatan tetap tajam di semua jarak tanpa perlu lepas-pasang kacamata baca.",
+    bestFor: "Usia 40+ dan eksekutif aktif",
     uvProtection: "UV 400",
     blueLightBlock: "70%",
-    tintColor: "#e6f5f7",
-    tintOpacity: 0.1,
-    outdoorTintColor: "#253136",
-    outdoorTintOpacity: 0.22,
+    tintColor: "#e6eff5",
+    tintOpacity: 0.08,
+    outdoorTintColor: "#252c34",
+    outdoorTintOpacity: 0.2,
   },
 ];
 
@@ -168,35 +160,36 @@ export const FRAMES: EyewearFrame[] = [
   {
     id: "jh-01-kama-round",
     sku: "JH-01",
-    name: "Kama Round — Titanium",
-    tagline: "Siluet bulat minimalis ultra-ringan 11 gram",
+    name: "Kama Round",
+    tagline: "Siluet bulat beta-titanium 11 gram dengan Asian Fit nosepad",
     shape: "round",
     shapeLabel: "Round",
+    imageUrl: "/images/frame-round.jpg",
     price: 295000,
     packageTier: "pelajar",
     packageLabel: "Paket Pelajar",
-    rating: 5.0,
-    reviewCount: 148,
     faceShapes: ["Kotak", "Diamond", "Oval"],
+    totalWidthMm: 132,
+    fitLabel: "Ramping",
     dimensions: {
       lensWidth: 49,
       bridge: 20,
       temple: 145,
       weightGrams: 11,
     },
-    material: "Beta-Titanium Ringan + Nosepad Silikon Medis",
+    material: "Beta-Titanium Ringan, Nosepad Silikon Medis",
     variants: [
       {
         id: "carbon",
-        name: "Carbon Matte",
-        frameHex: "#15191d",
+        name: "Matte Black",
+        frameHex: "#181a1d",
         accentHex: "#4d565e",
         materialType: "matte",
       },
       {
         id: "silver",
         name: "Brushed Silver",
-        frameHex: "#a8b2ba",
+        frameHex: "#9aa3ab",
         accentHex: "#dce3e8",
         materialType: "metallic",
       },
@@ -209,41 +202,41 @@ export const FRAMES: EyewearFrame[] = [
       },
     ],
     inStock: true,
-    badge: "Best Seller",
     description:
-      "Frame bulat klasik dengan gagang beta-titanium lentur yang tidak menekan pelipis. Ideal untuk melembutkan garis rahang tegas pada wajah kotak maupun diamond.",
+      "Frame bulat tipis dari beta-titanium yang lentur dan tidak menekan pelipis. Dirancang dengan bantalan hidung ergonomis untuk profil wajah Asia serta melembutkan garis rahang tegas.",
   },
   {
     id: "jh-02-arka-square",
     sku: "JH-02",
-    name: "Arka Square — Acetate",
-    tagline: "Garis tegas arsitektural untuk struktur wajah seimbang",
+    name: "Arka Square",
+    tagline: "Acetate tegas dengan engsel pegas untuk pemakaian seharian",
     shape: "square",
     shapeLabel: "Square",
+    imageUrl: "/images/frame-square.jpg",
     price: 365000,
     packageTier: "daily",
     packageLabel: "Daily Work",
-    rating: 4.9,
-    reviewCount: 112,
     faceShapes: ["Bulat", "Oval"],
+    totalWidthMm: 140,
+    fitLabel: "Medium",
     dimensions: {
       lensWidth: 52,
       bridge: 19,
       temple: 145,
       weightGrams: 19,
     },
-    material: "Premium Cellulose Acetate + Engsel Pegas",
+    material: "Cellulose Acetate, Engsel Pegas Stainless",
     variants: [
       {
         id: "onyx",
-        name: "Onyx Gloss",
-        frameHex: "#0f1215",
-        accentHex: "#2e3438",
+        name: "Glossy Black",
+        frameHex: "#111316",
+        accentHex: "#c8ced4",
         materialType: "glossy",
       },
       {
         id: "tortoise",
-        name: "Espresso Tortoise",
+        name: "Dark Espresso",
         frameHex: "#4a2c18",
         accentHex: "#8c5730",
         materialType: "glossy",
@@ -257,23 +250,23 @@ export const FRAMES: EyewearFrame[] = [
       },
     ],
     inStock: true,
-    badge: "Favorit Kantor",
     description:
-      "Sudut geometris presisi yang memberi definisi proporsional pada wajah bulat dan oval. Dilengkapi engsel pegas ergonomis untuk kenyamanan kerja 8+ jam.",
+      "Garis persegi proporsional yang memberi struktur seimbang pada wajah bulat dan oval. Dilengkapi engsel pegas ergonomis agar tetap nyaman dipakai bekerja lebih dari 8 jam.",
   },
   {
     id: "jh-03-vela-cateye",
     sku: "JH-03",
-    name: "Vela Cat-Eye — Studio",
-    tagline: "Aksen sudut naik modern yang mengangkat ekspresi wajah",
+    name: "Vela Cat-Eye",
+    tagline: "Acetate tortoise beraksen sudut naik halus yang elegan",
     shape: "cat-eye",
     shapeLabel: "Cat-Eye",
+    imageUrl: "/images/frame-cateye.jpg",
     price: 395000,
     packageTier: "daily",
     packageLabel: "Daily Work",
-    rating: 4.9,
-    reviewCount: 89,
     faceShapes: ["Bulat", "Diamond", "Kotak"],
+    totalWidthMm: 136,
+    fitLabel: "Medium",
     dimensions: {
       lensWidth: 51,
       bridge: 18,
@@ -283,17 +276,17 @@ export const FRAMES: EyewearFrame[] = [
     material: "Japanese Bio-Acetate Ringan",
     variants: [
       {
-        id: "ink",
-        name: "Carbon Ink",
-        frameHex: "#14181c",
-        accentHex: "#1dd8e1",
+        id: "tortoise",
+        name: "Espresso Tortoise",
+        frameHex: "#4b2c1a",
+        accentHex: "#9c6640",
         materialType: "glossy",
       },
       {
-        id: "burgundy",
-        name: "Deep Wine",
-        frameHex: "#541b28",
-        accentHex: "#8e3549",
+        id: "ink",
+        name: "Carbon Black",
+        frameHex: "#16181b",
+        accentHex: "#6e767d",
         materialType: "glossy",
       },
       {
@@ -306,36 +299,30 @@ export const FRAMES: EyewearFrame[] = [
     ],
     inStock: true,
     description:
-      "Siluet cat-eye halus yang tetap profesional untuk ruang rapat maupun kuliah. Menyeimbangkan pipi chubby dan menonjolkan tulang pipi secara natural.",
+      "Siluet cat-eye modern yang tetap rapi untuk lingkungan kantor maupun kuliah. Membantu menyeimbangkan area pipi dan menonjolkan tulang pipi secara natural.",
   },
   {
     id: "jh-04-aero-aviator",
     sku: "JH-04",
-    name: "Aero Aviator — Double Bar",
-    tagline: "Double-bridge ikonik berbahan stainless medis anti-karat",
+    name: "Aero Aviator",
+    tagline: "Double-bridge satin gold berbidang lensa luas untuk Progressive",
     shape: "aviator",
     shapeLabel: "Aviator",
+    imageUrl: "/images/frame-aviator.jpg",
     price: 485000,
     packageTier: "executive",
     packageLabel: "Executive",
-    rating: 5.0,
-    reviewCount: 64,
     faceShapes: ["Oval", "Kotak", "Diamond"],
+    totalWidthMm: 144,
+    fitLabel: "Lebar",
     dimensions: {
       lensWidth: 54,
       bridge: 17,
       temple: 148,
       weightGrams: 15,
     },
-    material: "Surgical Stainless Steel + Titanium Bridge",
+    material: "Surgical Stainless Steel, Titanium Bridge",
     variants: [
-      {
-        id: "gunmetal",
-        name: "Gunmetal Gray",
-        frameHex: "#3b4248",
-        accentHex: "#717c85",
-        materialType: "metallic",
-      },
       {
         id: "gold",
         name: "Satin Gold",
@@ -344,226 +331,57 @@ export const FRAMES: EyewearFrame[] = [
         materialType: "metallic",
       },
       {
+        id: "gunmetal",
+        name: "Gunmetal Gray",
+        frameHex: "#3b4248",
+        accentHex: "#717c85",
+        materialType: "metallic",
+      },
+      {
         id: "black",
-        name: "Stealth Black",
-        frameHex: "#111417",
+        name: "Matte Black",
+        frameHex: "#141619",
         accentHex: "#3a4147",
         materialType: "matte",
       },
     ],
     inStock: true,
-    badge: "Cocok Progressive",
     description:
-      "Bidang lensa luas yang sangat nyaman dipadukan dengan lensa Bluecromic maupun Progressive. Ringan, kokoh, dan memberikan kesan karismatik.",
-  },
-  {
-    id: "jh-05-hexa-geometric",
-    sku: "JH-05",
-    name: "Hexa Geometric — Slim",
-    tagline: "Segi enam tipis berkarakter untuk gaya editorial",
-    shape: "geometric",
-    shapeLabel: "Geometric",
-    price: 315000,
-    packageTier: "pelajar",
-    packageLabel: "Paket Pelajar",
-    rating: 4.8,
-    reviewCount: 97,
-    faceShapes: ["Bulat", "Oval"],
-    dimensions: {
-      lensWidth: 50,
-      bridge: 19,
-      temple: 145,
-      weightGrams: 12,
-    },
-    material: "Ultra-Slim Alloy Anti-Alergi",
-    variants: [
-      {
-        id: "silver-teal",
-        name: "Silver Slate",
-        frameHex: "#8c969e",
-        accentHex: "#1dd8e1",
-        materialType: "metallic",
-      },
-      {
-        id: "matte-black",
-        name: "Matte Carbon",
-        frameHex: "#161a1e",
-        accentHex: "#464f57",
-        materialType: "matte",
-      },
-      {
-        id: "rose",
-        name: "Muted Bronze",
-        frameHex: "#9b725e",
-        accentHex: "#c9a08c",
-        materialType: "metallic",
-      },
-    ],
-    inStock: true,
-    description:
-      "Bingkai poligonal tipis yang unik tanpa terlihat berlebihan. Sangat populer di kalangan mahasiswa Jatinangor karena ringan dan pas untuk lensa minus tinggi.",
-  },
-  {
-    id: "jh-06-solis-clipon",
-    sku: "JH-06",
-    name: "Solis Clip-On — 2-in-1",
-    tagline: "Frame harian + klip magnetik Polarized dalam 1 detik",
-    shape: "clip-on",
-    shapeLabel: "Clip-On",
-    price: 445000,
-    packageTier: "daily",
-    packageLabel: "Daily Work",
-    rating: 5.0,
-    reviewCount: 134,
-    faceShapes: ["Bulat", "Oval", "Kotak"],
-    dimensions: {
-      lensWidth: 53,
-      bridge: 18,
-      temple: 146,
-      weightGrams: 16,
-    },
-    material: "TR90 Fleksibel + Klip Magnetik UV400 Polarized",
-    variants: [
-      {
-        id: "matte-ink",
-        name: "Carbon + Smoke Clip",
-        frameHex: "#111519",
-        accentHex: "#1dd8e1",
-        materialType: "matte",
-      },
-      {
-        id: "navy",
-        name: "Deep Navy + Polarized",
-        frameHex: "#162a3d",
-        accentHex: "#3c5f7d",
-        materialType: "matte",
-      },
-    ],
-    inStock: true,
-    badge: "Gratis Klip Polarized",
-    description:
-      "Solusi praktis bagi pengendara: cukup tempelkan klip magnetik saat terik matahari dan lepaskan kembali saat masuk ruangan. Bahan TR90 anti-patah.",
-  },
-  {
-    id: "jh-07-nara-browline",
-    sku: "JH-07",
-    name: "Nara Browline — Classic",
-    tagline: "Kombinasi alis acetate tegas dan rim logam bawah elegan",
-    shape: "browline",
-    shapeLabel: "Browline",
-    price: 520000,
-    packageTier: "executive",
-    packageLabel: "Executive",
-    rating: 4.9,
-    reviewCount: 73,
-    faceShapes: ["Oval", "Diamond", "Bulat"],
-    dimensions: {
-      lensWidth: 51,
-      bridge: 20,
-      temple: 145,
-      weightGrams: 18,
-    },
-    material: "Hybrid Acetate + Titanium Lower Rim",
-    variants: [
-      {
-        id: "black-silver",
-        name: "Carbon & Silver",
-        frameHex: "#121619",
-        accentHex: "#b8c2ca",
-        materialType: "glossy",
-      },
-      {
-        id: "black-gold",
-        name: "Carbon & Gold",
-        frameHex: "#121619",
-        accentHex: "#cca968",
-        materialType: "glossy",
-      },
-    ],
-    inStock: true,
-    description:
-      "Desain half-rim berwibawa yang membingkai area alis dengan rapi. Cocok untuk tampilan profesional sekaligus nyaman untuk lensa minus maupun progressive.",
-  },
-  {
-    id: "jh-08-luma-oval",
-    sku: "JH-08",
-    name: "Luma Oval — Crystal",
-    tagline: "Ringan, bersih, dan pas untuk wajah kecil hingga sedang",
-    shape: "oval",
-    shapeLabel: "Oval",
-    price: 275000,
-    packageTier: "pelajar",
-    packageLabel: "Paket Pelajar",
-    rating: 4.8,
-    reviewCount: 105,
-    faceShapes: ["Kotak", "Diamond"],
-    dimensions: {
-      lensWidth: 48,
-      bridge: 19,
-      temple: 142,
-      weightGrams: 13,
-    },
-    material: "TR90 Transparan Grade Optik",
-    variants: [
-      {
-        id: "frost",
-        name: "Crystal Clear",
-        frameHex: "#adb7bf",
-        accentHex: "#e3eaef",
-        materialType: "crystal",
-      },
-      {
-        id: "graphite",
-        name: "Graphite Matte",
-        frameHex: "#2e3438",
-        accentHex: "#656565",
-        materialType: "matte",
-      },
-      {
-        id: "teal-tint",
-        name: "Mist Teal",
-        frameHex: "#3a7d84",
-        accentHex: "#1dd8e1",
-        materialType: "crystal",
-      },
-    ],
-    inStock: true,
-    description:
-      "Frame oval proporsional dengan jembatan hidung ramah profil wajah Asia (tidak mudah melorot). Harga jujur sudah termasuk lensa anti-refleksi.",
+      "Bidang lensa yang lega membuat Aero Aviator sangat nyaman dipadukan dengan lensa Bluecromic maupun Progressive. Bobot ringan dengan rangka logam anti-karat.",
   },
 ];
 
 export const BRANCHES: StoreBranch[] = [
   {
     id: "mim",
-    name: "JH OPTIK — Metro Indah Mall (MIM) Bandung",
-    shortName: "Cabang MIM Bandung",
+    name: "JH Optik Metro Indah Mall (MIM)",
+    shortName: "MIM Bandung",
     address:
-      "Metro Indah Mall (MIM), Lantai GF Blok A-18, Jl. Soekarno Hatta No. 590, Sekejati, Buahbatu, Bandung",
-    hours: "Setiap Hari, 10.00 – 21.00 WIB",
+      "Metro Indah Mall (MIM), Lantai GF Blok A-18, Jl. Soekarno Hatta No. 590, Buahbatu, Bandung",
+    hours: "Setiap Hari, 10.00 - 21.00 WIB",
     phone: "0812-2345-8810",
     whatsappNumber: "6281223458810",
     mapsUrl: "https://maps.google.com/?q=Metro+Indah+Mall+Bandung",
     highlights: [
-      "Cek Mata Komputerisasi Gratis",
-      "Garansi Penyetelan & Cuci Ultrasonic",
-      "Lensa Single Vision Selesai 30 Menit",
+      "Cek mata komputerisasi dan subjektif gratis",
+      "Garansi penyetelan frame dan cuci ultrasonic",
+      "Lensa Single Vision siap pakai 30 menit",
     ],
   },
   {
     id: "jatos",
-    name: "JH OPTIK — Jatinangor Town Square (JATOS)",
-    shortName: "Cabang JATOS Sumedang",
+    name: "JH Optik Jatinangor Town Square (JATOS)",
+    shortName: "JATOS Sumedang",
     address:
       "Jatinangor Town Square (JATOS), Lantai LG Blok B-09, Jl. Raya Jatinangor No. 150, Cikeruh, Sumedang",
-    hours: "Setiap Hari, 10.00 – 21.00 WIB",
+    hours: "Setiap Hari, 10.00 - 21.00 WIB",
     phone: "0812-2345-8820",
     whatsappNumber: "6281223458820",
     mapsUrl: "https://maps.google.com/?q=Jatinangor+Town+Square",
     highlights: [
-      "Promo Khusus Kartu Pelajar & Mahasiswa",
-      "Konsultasi Refraksionis Berlisensi",
-      "Stok Lengkap Paket Bluecromic & Clip-On",
+      "Paket khusus pelajar dan mahasiswa",
+      "Konsultasi langsung dengan Refraksionis Optisien",
+      "Pilihan lengkap lensa Blueray dan Bluecromic",
     ],
   },
 ];
@@ -591,9 +409,9 @@ export function buildWhatsAppUrl(params: {
   if (params.intent === "booking") {
     text += `saya ingin booking jadwal cek mata gratis dan konsultasi frame hari ini.`;
   } else if (params.frameName) {
-    text += `saya baru mencoba frame *${params.sku ? `[${params.sku}] ` : ""}${params.frameName}*`;
-    if (params.variantName) text += ` warna *${params.variantName}*`;
-    if (params.lensName) text += ` dengan opsi *${params.lensName}*`;
+    text += `saya baru mencoba frame ${params.sku ? `[${params.sku}] ` : ""}${params.frameName}`;
+    if (params.variantName) text += ` warna ${params.variantName}`;
+    if (params.lensName) text += ` dengan opsi ${params.lensName}`;
     text += ` di website JH Optik. Apakah stoknya tersedia untuk cek mata hari ini?`;
   } else {
     text += `saya ingin bertanya mengenai rekomendasi frame dan paket lensa JH Optik.`;
