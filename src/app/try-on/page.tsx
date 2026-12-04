@@ -19,16 +19,15 @@ export default function TryOnPage() {
         <section className="grid w-full grid-cols-1 border-b border-hairline lg:grid-cols-2">
           <div className="flex flex-col justify-center px-6 py-16 sm:px-14 lg:px-20">
             <p className="text-[11px] font-semibold tracking-[0.14em] text-mid-gray uppercase">
-              JH Optik Try-On Experience
+              Rann Optik Try-On Experience
             </p>
             <h1 className="font-apple-display mt-3 text-[34px] font-bold leading-[1.08] tracking-[0.02em] text-primary-ink uppercase sm:text-[48px]">
               See It Your Way
             </h1>
             <p className="mt-4 max-w-md text-[15px] leading-[1.65] text-deep-gray">
-              Coba seluruh 7 model kacamata asli JH Optik langsung dari layar
+              Coba seluruh 7 model kacamata asli Rann Optik langsung dari layar
               Anda dengan kalibrasi ukuran milimeter tetap, atau jadwalkan
-              pemeriksaan mata gratis bersama optisien kami di MIM Bandung &amp;
-              JATOS.
+              pemeriksaan mata gratis bersama optisien kami di gerai terdekat.
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">
@@ -52,7 +51,7 @@ export default function TryOnPage() {
           <div className="relative min-h-[360px] w-full bg-canvas lg:min-h-[520px]">
             <img
               src="/images/boutique-editorial.jpg"
-              alt="Ruang pemeriksaan mata dan fitting kacamata JH Optik"
+              alt="Ruang pemeriksaan mata dan fitting kacamata Rann Optik"
               width={960}
               height={720}
               fetchPriority="high"
@@ -90,7 +89,7 @@ export default function TryOnPage() {
               </h3>
               <p className="mt-2 max-w-xs text-[13px] leading-relaxed text-mid-gray">
                 Cek refraksi komputerisasi dan konsultasi ukuran minus/silinder
-                gratis oleh Refraksionis Optisien JH Optik.
+                gratis oleh Refraksionis Optisien Rann Optik.
               </p>
             </div>
 
@@ -106,7 +105,7 @@ export default function TryOnPage() {
               </h3>
               <p className="mt-2 max-w-xs text-[13px] leading-relaxed text-mid-gray">
                 Gratis penyetelan frame miring, ganti nosepad standar, dan cuci
-                ultrasonic di cabang MIM Bandung &amp; JATOS.
+                ultrasonic di seluruh gerai Rann Optik.
               </p>
             </div>
           </div>
@@ -125,7 +124,7 @@ export default function TryOnPage() {
                 <div className="aspect-[16/11] w-full overflow-hidden bg-primary-ink">
                   <img
                     src="/images/model-style-1.jpg"
-                    alt="Virtual Try-On Online JH Optik"
+                    alt="Virtual Try-On Online Rann Optik"
                     width={800}
                     height={550}
                     className="h-full w-full object-cover object-top"
@@ -155,7 +154,7 @@ export default function TryOnPage() {
                 <div className="aspect-[16/11] w-full overflow-hidden bg-primary-ink">
                   <img
                     src="/images/hero-editorial.jpg"
-                    alt="In-Store dan Corporate Try-On JH Optik"
+                    alt="In-Store dan Corporate Try-On Rann Optik"
                     width={800}
                     height={550}
                     className="h-full w-full object-cover"
@@ -166,8 +165,8 @@ export default function TryOnPage() {
                     In-Store &amp; Corporate Try-On
                   </h3>
                   <p className="mt-2 text-[14px] leading-relaxed text-mid-gray">
-                    Jadwalkan sesi fitting fisik di MIM Bandung / JATOS, atau
-                    undang tim optisien JH Optik untuk pemeriksaan mata dan
+                    Jadwalkan sesi fitting fisik di gerai Rann Optik, atau
+                    undang tim optisien kami untuk pemeriksaan mata dan
                     konsultasi frame di kantor maupun kampus Anda.
                   </p>
                   <a
@@ -191,7 +190,7 @@ export default function TryOnPage() {
 
       <footer className="border-t border-hairline bg-paper py-8 text-[12px] text-mid-gray">
         <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-2 px-6 sm:flex-row sm:px-10">
-          <span>© 2026 JH Optik (JH Moriska). All rights reserved.</span>
+          <span>© 2026 Rann Optik. All rights reserved.</span>
           <span className="font-semibold tracking-[0.06em] text-primary-ink uppercase">
             COPYRIGHT BY RANNN
           </span>

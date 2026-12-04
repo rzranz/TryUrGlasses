@@ -99,7 +99,7 @@ function KatalogContent() {
         <div className="flex flex-col justify-between gap-4 border-b border-hairline pb-6 md:flex-row md:items-end">
           <div>
             <p className="text-[11px] font-semibold tracking-[0.12em] text-mid-gray uppercase">
-              JH Optik Catalog • {filtered.length} Model
+              Rann Optik Catalog • {filtered.length} Model
             </p>
             <h1 className="font-apple-display mt-1 text-[28px] font-bold tracking-[0.02em] text-primary-ink uppercase sm:text-[36px]">
               {pageTitle}
@@ -219,7 +219,7 @@ function KatalogContent() {
 
       <footer className="mt-16 border-t border-hairline bg-paper py-8 text-[12px] text-mid-gray">
         <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-2 px-6 sm:flex-row sm:px-10">
-          <span>© 2026 JH Optik (JH Moriska). All rights reserved.</span>
+          <span>© 2026 Rann Optik. All rights reserved.</span>
           <span className="font-semibold tracking-[0.06em] text-primary-ink uppercase">
             COPYRIGHT BY RANNN
           </span>
@@ -243,7 +243,7 @@ export default function KatalogPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-paper p-10 text-center text-[14px] text-mid-gray">
-          Memuat koleksi JH Optik...
+          Memuat koleksi Rann Optik...
         </div>
       }
     >

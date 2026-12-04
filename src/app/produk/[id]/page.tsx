@@ -13,10 +13,10 @@ export async function generateMetadata({
 }) {
   const { id } = await params;
   const frame = FRAMES.find((f) => f.id === id);
-  if (!frame) return { title: "Produk tidak ditemukan | JH Optik" };
+  if (!frame) return { title: "Produk tidak ditemukan | Rann Optik" };
   return {
-    title: `${frame.name} | JH Optik`,
-    description: `${frame.name} (${frame.totalWidthMm} mm, ${frame.fitLabel}) mulai Rp ${frame.price.toLocaleString("id-ID")} di JH Optik MIM Bandung & JATOS.`,
+    title: `${frame.name} | Rann Optik`,
+    description: `${frame.name} (${frame.totalWidthMm} mm, ${frame.fitLabel}) mulai Rp ${frame.price.toLocaleString("id-ID")} di Rann Optik.`,
   };
 }
 

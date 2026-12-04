@@ -82,7 +82,7 @@ const SUNGLASSES_MEGA = [
     heading: "SUNGLASSES",
     links: [
       { label: "Semua Sunglasses", href: "/katalog?category=sunglasses" },
-      { label: "Solis Polarized UV400", href: "/produk/jh-07-solis-polarized" },
+      { label: "Solis Polarized UV400", href: "/produk/ro-07-solis-polarized" },
     ],
   },
   {
@@ -150,7 +150,7 @@ export default function SiteHeader({
       <div className="bg-primary-ink px-4 py-2 text-center text-[11px] tracking-[0.04em] text-paper uppercase">
         <span>
           Gratis cek mata komputerisasi • Garansi penyetelan seumur hidup •
-          Pick-Up MIM &amp; JATOS atau Kirim Kurir
+          Gerai di Indonesia, Singapore, Malaysia &amp; Japan
         </span>
       </div>
 
@@ -166,14 +166,14 @@ export default function SiteHeader({
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2.5">
             <img
-              src="/logo-jh-optik.png"
-              alt="Logo JH Optik"
+              src="/logo-rann-optik.svg"
+              alt="Logo Rann Optik"
               width={32}
               height={32}
               className="h-8 w-8 object-contain"
             />
             <span className="font-apple-display text-[15px] font-bold tracking-[0.1em] text-primary-ink uppercase">
-              JH OPTIK
+              RANN OPTIK
             </span>
           </Link>
 

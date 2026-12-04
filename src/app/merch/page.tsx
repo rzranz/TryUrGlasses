@@ -51,15 +51,15 @@ const MERCH_ITEMS: MerchItem[] = [
     isNew: true,
   },
   {
-    id: "jh-antifog-spray",
-    name: "JH Lens Cleaner & Anti-Fog 60ml",
+    id: "ro-antifog-spray",
+    name: "Rann Lens Cleaner & Anti-Fog 60ml",
     category: "Lens Care",
     price: 45000,
     accentHex: "#3a6ea5",
     description: "Cairan pembersih lensa bebas alkohol, aman untuk coating Blueray & Bluecromic.",
   },
   {
-    id: "jh-softlens-kit",
+    id: "ro-softlens-kit",
     name: "Softlens Travel Care Kit",
     category: "Softlens Center",
     price: 55000,
@@ -68,16 +68,16 @@ const MERCH_ITEMS: MerchItem[] = [
     isNew: true,
   },
   {
-    id: "jh-egift-250",
-    name: "E-Voucher JH Optik Rp 250.000",
+    id: "ro-egift-250",
+    name: "E-Voucher Rann Optik Rp 250.000",
     category: "E-Gift Card",
     price: 250000,
     accentHex: "#1d1d1f",
-    description: "Dapat ditukar untuk paket frame + lensa atau softlens di MIM Bandung & JATOS.",
+    description: "Dapat ditukar untuk paket frame + lensa atau softlens di seluruh gerai Rann Optik.",
   },
   {
-    id: "jh-egift-500",
-    name: "E-Voucher JH Optik Rp 500.000",
+    id: "ro-egift-500",
+    name: "E-Voucher Rann Optik Rp 500.000",
     category: "E-Gift Card",
     price: 500000,
     accentHex: "#0071e3",
@@ -116,7 +116,7 @@ export default function MerchPage() {
           </h1>
           <p className="mt-2.5 text-[15px] text-mid-gray">
             Lengkapi perawatan kacamata dan softlens harian Anda dengan case,
-            cairan anti-fog, serta e-voucher resmi JH Optik.
+            cairan anti-fog, serta e-voucher resmi Rann Optik.
           </p>
         </div>
 
@@ -166,7 +166,7 @@ export default function MerchPage() {
                     style={{ backgroundColor: item.accentHex }}
                   >
                     <span className="font-apple-display text-[11px] font-bold tracking-[0.14em] uppercase opacity-90">
-                      JH OPTIK
+                      RANN OPTIK
                     </span>
                     <span className="mt-1 text-[10px] opacity-75">
                       {item.category}
@@ -189,7 +189,7 @@ export default function MerchPage() {
 
               <a
                 href={`https://wa.me/${waNumber}?text=${encodeURIComponent(
-                  `Halo Admin JH Optik, saya ingin memesan ${item.name} (${formatIDR(
+                  `Halo Admin Rann Optik, saya ingin memesan ${item.name} (${formatIDR(
                     item.price
                   )}) untuk Pick-Up gerai atau pengiriman kurir.`
                 )}`}
@@ -207,7 +207,7 @@ export default function MerchPage() {
 
       <footer className="mt-16 border-t border-hairline bg-paper py-8 text-[12px] text-mid-gray">
         <div className="mx-auto flex max-w-[1360px] flex-col items-center justify-between gap-2 px-6 sm:flex-row sm:px-10">
-          <span>© 2026 JH Optik (JH Moriska). All rights reserved.</span>
+          <span>© 2026 Rann Optik. All rights reserved.</span>
           <span className="font-semibold tracking-[0.06em] text-primary-ink uppercase">
             COPYRIGHT BY RANNN
           </span>

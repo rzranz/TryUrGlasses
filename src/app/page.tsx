@@ -62,37 +62,37 @@ const SHOPPABLE_LOOKS: ShoppableLook[] = [
   {
     id: "look-model-arka",
     image: "/images/model-style-1.jpg",
-    handle: "@jhoptik.street",
+    handle: "@rannoptik.street",
     title: "Daily Street Acetate",
     caption: "Arka Square (140 mm, Medium Fit)",
-    frameId: "jh-02-arka-square",
+    frameId: "ro-02-arka-square",
     objectPos: "object-top",
   },
   {
     id: "look-hero-kama",
     image: "/images/hero-editorial.jpg",
-    handle: "@jhoptik.studio",
+    handle: "@rannoptik.studio",
     title: "Minimalist Titanium",
     caption: "Kama Round (132 mm, Ramping)",
-    frameId: "jh-01-kama-round",
+    frameId: "ro-01-kama-round",
     objectPos: "object-[78%_center]",
   },
   {
     id: "look-boutique-luma",
     image: "/images/boutique-editorial.jpg",
-    handle: "@jhoptik.mim",
+    handle: "@rannoptik.global",
     title: "In-Store Fitting",
     caption: "Luma Crystal (135 mm, Medium)",
-    frameId: "jh-05-luma-crystal",
+    frameId: "ro-05-luma-crystal",
     objectPos: "object-center",
   },
   {
     id: "look-hero-aviator",
     image: "/images/hero-editorial.jpg",
-    handle: "@jhoptik.jatos",
+    handle: "@rannoptik.tokyo",
     title: "Executive Series",
     caption: "Aero Aviator (144 mm, Lebar)",
-    frameId: "jh-04-aero-aviator",
+    frameId: "ro-04-aero-aviator",
     objectPos: "object-[42%_center]",
   },
 ];
@@ -217,7 +217,7 @@ export default function HomePage() {
         <section className="relative h-[78vh] min-h-[540px] max-h-[820px] w-full overflow-hidden bg-primary-ink">
           <img
             src="/images/hero-editorial.jpg"
-            alt="Koleksi kacamata JH Optik dalam pemotretan studio editorial"
+            alt="Koleksi kacamata Rann Optik dalam pemotretan studio editorial"
             width={1920}
             height={1080}
             fetchPriority="high"
@@ -230,7 +230,7 @@ export default function HomePage() {
 
           <div className="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-end px-6 pb-12 sm:px-12 sm:pb-16">
             <p className="text-[11px] font-semibold tracking-[0.14em] text-paper/85 uppercase">
-              JH Optik • Optical Collections 2026
+              Rann Optik • Optical Collections 2026
             </p>
             <h1 className="font-apple-display mt-2 max-w-2xl text-[36px] font-semibold leading-[1.06] tracking-[-0.02em] text-paper sm:text-[54px] lg:text-[64px]">
               Presisi di setiap bentuk wajah.
@@ -269,9 +269,9 @@ export default function HomePage() {
               <div key={dup} className="flex items-center">
                 {[
                   "COPYRIGHT BY RANNN",
-                  "JH OPTIK (JH MORISKA) KACAMATA DAN SOFTLENS CENTER",
+                  "RANN OPTIK — MODERN EYEWEAR & VIRTUAL TRY-ON STUDIO",
                   "COPYRIGHT BY RANNN",
-                  "PICK-UP GERAI MIM & JATOS • PENGIRIMAN KURIR LIVE TRACKING",
+                  "INDONESIA • SINGAPORE • MALAYSIA • JAPAN",
                   "COPYRIGHT BY RANNN",
                   "VIRTUAL TRY-ON KALIBRASI MILIMETER • 3D WEBGL 360°",
                 ].map((text, idx) => (
@@ -462,12 +462,12 @@ export default function HomePage() {
           <div className="grid w-full grid-cols-1 md:grid-cols-2">
             {/* Left 50%: User's Real Model Photo */}
             <Link
-              href="/produk/jh-02-arka-square"
+              href="/produk/ro-02-arka-square"
               className="group relative block h-[520px] w-full overflow-hidden bg-primary-ink sm:h-[640px]"
             >
               <img
                 src="/images/model-style-1.jpg"
-                alt="Model mengenakan Arka Square JH Optik"
+                alt="Model mengenakan Arka Square Rann Optik"
                 width={960}
                 height={1200}
                 className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
@@ -494,7 +494,7 @@ export default function HomePage() {
             <div className="group relative h-[520px] w-full overflow-hidden bg-primary-ink sm:h-[640px]">
               <img
                 src="/images/boutique-editorial.jpg"
-                alt="Gerai optik modern JH Optik MIM Bandung dan JATOS"
+                alt="Gerai optik modern Rann Optik"
                 width={960}
                 height={720}
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
@@ -505,7 +505,7 @@ export default function HomePage() {
               />
               <div className="relative z-10 flex h-full flex-col justify-end p-8 text-paper sm:p-12">
                 <span className="text-[11px] font-semibold tracking-[0.12em] text-paper/80 uppercase">
-                  MIM Bandung &amp; JATOS
+                  Jakarta • Bandung • Singapore • Tokyo
                 </span>
                 <h2 className="font-apple-display mt-1.5 text-[30px] font-semibold tracking-[0.02em] uppercase sm:text-[38px]">
                   Pick-Up &amp; Cek Mata Gratis
@@ -539,16 +539,16 @@ export default function HomePage() {
           <div className="mx-auto flex max-w-[1440px] flex-col justify-between gap-8 px-6 py-16 sm:px-12 sm:py-20 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
               <p className="text-[11px] font-semibold tracking-[0.14em] text-paper/70 uppercase">
-                Omnichannel Service • JH Optik
+                Omnichannel Service • Rann Optik
               </p>
               <h2 className="font-apple-display mt-3 text-[30px] font-semibold leading-[1.12] tracking-[0.01em] uppercase sm:text-[42px]">
                 Ambil di gerai dengan kode antrian, atau pantau kurir langsung.
               </h2>
               <p className="mt-3 max-w-xl text-[15px] text-paper/80">
                 Pesan online untuk mendapatkan kode pengambilan otomatis seperti{" "}
-                <strong className="text-paper">KR-Grey-001</strong> di MIM
-                Bandung &amp; JATOS, atau pilih pengiriman kurir dengan
-                pelacakan lokasi real-time.
+                <strong className="text-paper">KR-Grey-001</strong> di seluruh
+                cabang Rann Optik, atau pilih pengiriman kurir dengan pelacakan
+                lokasi real-time.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-6">
@@ -668,7 +668,7 @@ export default function HomePage() {
             </h2>
             <p className="mt-2 max-w-xl text-[14px] text-paper/85">
               Pilih bentuk wajah Anda untuk langsung menyaring koleksi frame
-              paling proporsional di JH Optik.
+              paling proporsional di Rann Optik.
             </p>
             <div className="mt-5 flex flex-wrap gap-2.5">
               {(["Bulat", "Oval", "Kotak", "Diamond"] as FaceShape[]).map(
@@ -693,7 +693,7 @@ export default function HomePage() {
             <div className="relative min-h-[400px] w-full overflow-hidden bg-canvas lg:min-h-[560px]">
               <img
                 src="/images/boutique-editorial.jpg"
-                alt="Detail material dan standar optometri JH Optik"
+                alt="Detail material dan standar optometri Rann Optik"
                 width={960}
                 height={720}
                 className="h-full w-full object-cover"
@@ -703,14 +703,14 @@ export default function HomePage() {
             <div className="flex flex-col justify-center px-6 py-16 sm:px-14 lg:px-20">
               <div className="flex items-center gap-3">
                 <img
-                  src="/logo-jh-optik.png"
-                  alt="Logo resmi JH Moriska JH Optik"
+                  src="/logo-rann-optik.svg"
+                  alt="Logo resmi Rann Optik"
                   width={44}
                   height={44}
                   className="h-11 w-11 object-contain"
                 />
                 <span className="text-[11px] font-semibold tracking-[0.12em] text-mid-gray uppercase">
-                  JH Moriska • Kacamata &amp; Softlens Center
+                  Rann Optik • Global Optical Studio
                 </span>
               </div>
 
@@ -718,11 +718,10 @@ export default function HomePage() {
                 Details Matter
               </h2>
               <p className="mt-4 max-w-md text-[15px] leading-[1.65] text-deep-gray">
-                Setiap frame JH Optik dirancang dengan bantalan hidung Asian Fit
-                dan engsel presisi. Dipadukan pemeriksaan refraksi komputerisasi
-                gratis oleh Refraksionis Optisien di MIM Bandung dan JATOS,
-                kualitas optometri kini hadir dengan harga yang jujur sejak
-                awal.
+                Setiap frame Rann Optik dirancang dengan bantalan hidung Asian
+                Fit dan engsel presisi. Dipadukan pemeriksaan refraksi
+                komputerisasi gratis di gerai Indonesia, Singapore, Malaysia,
+                hingga Japan, kualitas optometri kini hadir dengan harga jujur.
               </p>
 
               <div className="mt-8 grid max-w-md grid-cols-3 gap-4 border-t border-hairline pt-6 text-[12px]">
@@ -867,31 +866,42 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 13. STORE LOCATOR (MIM BANDUNG & JATOS) */}
+        {/* 13. GLOBAL STORE LOCATIONS PREVIEW */}
         <section id="cabang" className="w-full bg-canvas py-20">
           <div className="mx-auto max-w-[1440px] px-6 sm:px-10">
-            <p className="text-[11px] font-semibold tracking-[0.12em] text-mid-gray uppercase">
-              Store Locations
-            </p>
-            <h2 className="font-apple-display mt-1 text-[28px] font-semibold tracking-[0.02em] text-primary-ink uppercase sm:text-[34px]">
-              Gerai JH Optik Bandung &amp; Jatinangor
-            </h2>
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <p className="text-[11px] font-semibold tracking-[0.12em] text-mid-gray uppercase">
+                  Global Store Locations
+                </p>
+                <h2 className="font-apple-display mt-1 text-[28px] font-semibold tracking-[0.02em] text-primary-ink uppercase sm:text-[34px]">
+                  Gerai Rann Optik di Berbagai Negara
+                </h2>
+              </div>
+              <Link
+                href="/stores"
+                className="editorial-link text-[12px] font-semibold tracking-[0.08em] text-primary-ink uppercase"
+              >
+                Lihat Peta Semua {BRANCHES.length} Gerai
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
 
-            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {BRANCHES.map((branch) => (
                 <div
                   key={branch.id}
-                  className="flex flex-col justify-between bg-paper p-8"
+                  className="flex flex-col justify-between bg-paper p-7"
                 >
                   <div>
                     <p className="text-[11px] font-semibold tracking-[0.08em] text-mid-gray uppercase">
-                      {branch.shortName}
+                      {branch.country} • {branch.city}
                     </p>
-                    <h3 className="font-apple-display mt-2 text-[22px] font-semibold text-primary-ink">
+                    <h3 className="font-apple-display mt-2 text-[20px] font-semibold text-primary-ink">
                       {branch.name}
                     </h3>
 
-                    <div className="mt-4 space-y-2 text-[14px] text-deep-gray">
+                    <div className="mt-4 space-y-2 text-[13px] text-deep-gray">
                       <div className="flex items-start gap-2.5">
                         <MapPin
                           className="mt-0.5 h-4 w-4 shrink-0 text-primary-ink"
@@ -909,7 +919,7 @@ export default function HomePage() {
                     </div>
                   </div>
 
-                  <div className="mt-7 flex flex-wrap items-center gap-5">
+                  <div className="mt-6 flex flex-wrap items-center gap-4">
                     <a
                       href={buildWhatsAppUrl({
                         branchId: branch.id,
@@ -917,16 +927,16 @@ export default function HomePage() {
                       })}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-primary-ink px-5 py-2 text-[13px] font-medium text-paper hover:opacity-90"
+                      className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-primary-ink px-4 py-2 text-[12px] font-medium text-paper hover:opacity-90"
                     >
-                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                      Booking Cek Mata WA
+                      <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                      Booking WA
                     </a>
                     <a
                       href={branch.mapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="editorial-link text-[12px] font-semibold tracking-[0.08em] text-primary-ink uppercase"
+                      className="editorial-link text-[11px] font-semibold tracking-[0.08em] text-primary-ink uppercase"
                     >
                       Google Maps
                     </a>
@@ -945,20 +955,20 @@ export default function HomePage() {
             <div className="max-w-sm">
               <div className="flex items-center gap-2.5">
                 <img
-                  src="/logo-jh-optik.png"
-                  alt="Logo JH Optik"
+                  src="/logo-rann-optik.svg"
+                  alt="Logo Rann Optik"
                   width={34}
                   height={34}
                   className="h-8 w-8 object-contain"
                 />
                 <span className="font-apple-display text-[15px] font-bold tracking-[0.06em] text-primary-ink uppercase">
-                  JH OPTIK (JH MORISKA)
+                  RANN OPTIK
                 </span>
               </div>
               <p className="mt-3 leading-relaxed">
-                Kacamata dan Softlens Center. Pemeriksaan mata profesional,
-                frame Asian Fit, dan harga paket transparan di Bandung dan
-                Jatinangor.
+                Modern Eyewear &amp; Virtual Try-On Studio. Pemeriksaan mata
+                profesional, frame Asian Fit, dan harga paket transparan di
+                Indonesia, Singapore, Malaysia, dan Japan.
               </p>
             </div>
 
@@ -969,43 +979,49 @@ export default function HomePage() {
                 </p>
                 <ul className="mt-3 space-y-2">
                   <li>
-                    <a href="#eyeglasses" className="hover:text-primary-ink">
+                    <Link href="/katalog?category=eyeglasses" className="hover:text-primary-ink">
                       Eyeglasses
-                    </a>
+                    </Link>
                   </li>
                   <li>
-                    <a href="#sunglasses" className="hover:text-primary-ink">
+                    <Link href="/katalog?category=sunglasses" className="hover:text-primary-ink">
                       Sunglasses
-                    </a>
+                    </Link>
                   </li>
                   <li>
-                    <a href="#style-guide" className="hover:text-primary-ink">
-                      Style Guide
-                    </a>
+                    <Link href="/merch" className="hover:text-primary-ink">
+                      Merch &amp; Care
+                    </Link>
                   </li>
                   <li>
-                    <a href="#cabang" className="hover:text-primary-ink">
+                    <Link href="/stores" className="hover:text-primary-ink">
                       Store Locations
-                    </a>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/try-on" className="hover:text-primary-ink">
+                      Try-On Experience
+                    </Link>
                   </li>
                 </ul>
               </div>
 
               <div>
                 <p className="font-semibold tracking-[0.08em] text-primary-ink uppercase">
-                  Jam Operasional
+                  Regions
                 </p>
                 <ul className="mt-3 space-y-2">
-                  <li>MIM Bandung (Lantai GF Blok A-18)</li>
-                  <li>JATOS Sumedang (Lantai LG Blok B-09)</li>
-                  <li>Setiap Hari, 10.00 - 21.00 WIB</li>
+                  <li>Indonesia (Jakarta, Bandung, Surabaya)</li>
+                  <li>Singapore (Orchard Road)</li>
+                  <li>Malaysia (Kuala Lumpur)</li>
+                  <li>Japan (Shibuya, Tokyo)</li>
                 </ul>
               </div>
             </div>
           </div>
 
           <div className="mt-6 flex flex-col items-center justify-between gap-2 sm:flex-row">
-            <span>© 2026 JH Optik (JH Moriska). All rights reserved.</span>
+            <span>© 2026 Rann Optik. All rights reserved.</span>
             <span className="font-semibold tracking-[0.06em] text-primary-ink uppercase">
               COPYRIGHT BY RANNN
             </span>

@@ -36,7 +36,7 @@ export default function ProductDetailView({ frame }: ProductDetailViewProps) {
     frame.isSunglasses ? "standar" : "bluecromic"
   );
   const [mediaTab, setMediaTab] = useState<"photo" | "3d">("photo");
-  const [branchId, setBranchId] = useState<"mim" | "jatos">("mim");
+  const [branchId, setBranchId] = useState<string>(BRANCHES[0].id);
 
   // Accordion states (SATURDAYS PDP style)
   const [openMaterial, setOpenMaterial] = useState(true);
@@ -328,8 +328,8 @@ export default function ProductDetailView({ frame }: ProductDetailViewProps) {
                 <div className="pt-1">
                   <div className="mb-2 flex items-center justify-between text-[12px] text-mid-gray">
                     <span>Cabang WhatsApp:</span>
-                    <div className="flex gap-1.5">
-                      {BRANCHES.map((b) => (
+                    <div className="flex flex-wrap gap-1.5">
+                      {BRANCHES.slice(0, 3).map((b) => (
                         <button
                           key={b.id}
                           type="button"
@@ -413,11 +413,11 @@ export default function ProductDetailView({ frame }: ProductDetailViewProps) {
                     <ul className="space-y-1.5 pb-4 text-[13px] text-mid-gray">
                       <li className="flex items-center gap-2">
                         <Check className="h-3.5 w-3.5 text-primary-ink" />
-                        Hardcase resmi JH Optik &amp; kain lap microfiber
+                        Hardcase resmi Rann Optik &amp; kain lap microfiber
                       </li>
                       <li className="flex items-center gap-2">
                         <Check className="h-3.5 w-3.5 text-primary-ink" />
-                        Pemeriksaan mata komputerisasi gratis di MIM / JATOS
+                        Pemeriksaan mata komputerisasi gratis di seluruh gerai
                       </li>
                       <li className="flex items-center gap-2">
                         <Check className="h-3.5 w-3.5 text-primary-ink" />
@@ -474,7 +474,7 @@ export default function ProductDetailView({ frame }: ProductDetailViewProps) {
           <div className="md:col-span-6">
             <img
               src="/images/boutique-editorial.jpg"
-              alt="Gerai JH Optik"
+              alt="Gerai Rann Optik"
               width={720}
               height={480}
               className="aspect-[16/10] w-full rounded-[12px] object-cover"
@@ -486,7 +486,7 @@ export default function ProductDetailView({ frame }: ProductDetailViewProps) {
             </h2>
             <p className="mt-2.5 text-[15px] leading-relaxed text-mid-gray">
               Coba langsung lewat Virtual Try-On atau buat kode Pick-Up untuk
-              fitting fisik dan cek mata gratis di gerai MIM Bandung atau JATOS.
+              fitting fisik dan cek mata gratis di gerai Rann Optik terdekat.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <button
@@ -497,7 +497,7 @@ export default function ProductDetailView({ frame }: ProductDetailViewProps) {
                 Buat Kode Pick-Up Gerai
               </button>
               <Link
-                href="/#cabang"
+                href="/stores"
                 className="inline-flex min-h-[44px] items-center rounded-full border border-primary-ink bg-paper px-6 py-2.5 text-[14px] font-medium text-primary-ink hover:bg-cool-wash"
               >
                 Lihat Lokasi Gerai
@@ -510,7 +510,7 @@ export default function ProductDetailView({ frame }: ProductDetailViewProps) {
       {/* Footer */}
       <footer className="mt-16 border-t border-hairline bg-paper py-8 text-[12px] text-mid-gray">
         <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-2 px-5 sm:flex-row sm:px-8">
-          <span>Copyright © 2026 JH Optik (JH Moriska).</span>
+          <span>Copyright © 2026 Rann Optik.</span>
           <span className="font-medium text-primary-ink">
             COPYRIGHT BY RANNN
           </span>

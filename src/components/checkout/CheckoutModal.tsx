@@ -35,7 +35,7 @@ export interface CheckoutOrder {
   totalPrice: number;
   customerName: string;
   customerPhone: string;
-  branchId: "mim" | "jatos";
+  branchId: string;
   address?: string;
   courierName?: string;
   deliveryStep: number; // 0: Diproses, 1: Diserahkan Kurir, 2: Dalam Perjalanan, 3: Diterima
@@ -55,39 +55,39 @@ interface CheckoutModalProps {
 
 const COURIERS = [
   {
-    id: "jh-express",
-    name: "JH Express Same-Day (Bandung & Jatinangor)",
+    id: "rann-express",
+    name: "Rann Express Same-Day (Area Kota Gerai)",
     eta: "Estimasi tiba 2 - 4 jam",
     fee: 15000,
   },
   {
     id: "gosend",
-    name: "GoSend Instant Courier",
+    name: "Instant Courier Delivery",
     eta: "Estimasi tiba 1 - 2 jam",
     fee: 25000,
   },
   {
-    id: "jne",
-    name: "JNE Regular (Luar Kota)",
+    id: "dhl",
+    name: "Standard / International Express",
     eta: "Estimasi tiba 1 - 3 hari kerja",
-    fee: 18000,
+    fee: 35000,
   },
 ];
 
 const DELIVERY_STEPS = [
   {
     title: "Pesanan Diproses & Pemasangan Lensa",
-    location: "Lab Optik JH Optik (Cabang Asal)",
+    location: "Lab Optik Rann Optik (Cabang Asal)",
     detail: "Frame sedang melalui proses quality control dan penyetelan engsel.",
   },
   {
     title: "Diserahkan ke Kurir Pengiriman",
-    location: "Gerai JH Optik — Pick-Up Point",
+    location: "Gerai Rann Optik — Pick-Up Point",
     detail: "Paket telah dikemas dengan hardcase dan kartu garansi resmi.",
   },
   {
     title: "Kurir Sedang Menuju Lokasi Anda",
-    location: "Jl. Soekarno Hatta -> Jl. Buahbatu / Cibiru (Live GPS)",
+    location: "Hub Distribusi -> Area Alamat Penerima (Live GPS)",
     detail: "Kurir aktif bergerak mendekati alamat tujuan (estimasi 25 menit).",
   },
   {
@@ -131,8 +131,8 @@ export default function CheckoutModal({
   const [fulfillment, setFulfillment] = useState<"pickup" | "delivery">(
     "pickup"
   );
-  const [branchId, setBranchId] = useState<"mim" | "jatos">("mim");
-  const [courierId, setCourierId] = useState("jh-express");
+  const [branchId, setBranchId] = useState<string>(BRANCHES[0].id);
+  const [courierId, setCourierId] = useState("rann-express");
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [address, setAddress] = useState("");
@@ -205,7 +205,7 @@ export default function CheckoutModal({
         : {
             id: `ORD-${Date.now()}`,
             fulfillment: "delivery",
-            trackingCode: `JHO-${Math.floor(100000 + Math.random() * 900000)}`,
+            trackingCode: `RO-${Math.floor(100000 + Math.random() * 900000)}`,
             frameName: frame.name,
             frameImage: frame.imageUrl,
             variantName: activeVariant.name,
@@ -247,15 +247,15 @@ export default function CheckoutModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-primary-ink/65 p-0 sm:p-6"
       role="dialog"
       aria-modal="true"
-      aria-label="Checkout dan Pelacakan Pesanan JH Optik"
+      aria-label="Checkout dan Pelacakan Pesanan Rann Optik"
     >
       <div className="relative h-[100dvh] w-full max-w-[780px] overflow-y-auto bg-paper sm:h-auto sm:max-h-[92vh] sm:rounded-[20px]">
         {/* Header */}
         <div className="sticky top-0 z-20 flex items-center justify-between border-b border-hairline bg-paper px-6 py-4">
           <div className="flex items-center gap-2.5">
             <img
-              src="/logo-jh-optik.png"
-              alt="JH Optik"
+              src="/logo-rann-optik.svg"
+              alt="Rann Optik"
               width={28}
               height={28}
               className="h-7 w-7 object-contain"
@@ -265,7 +265,7 @@ export default function CheckoutModal({
                 ? activeOrder.fulfillment === "pickup"
                   ? "Kode Pengambilan Gerai"
                   : "Pelacakan Kurir Langsung"
-                : "Checkout Prototype JH Optik"}
+                : "Checkout Rann Optik"}
             </span>
           </div>
           <button
@@ -359,7 +359,7 @@ export default function CheckoutModal({
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <a
                     href={`https://wa.me/${orderBranch.whatsappNumber}?text=${encodeURIComponent(
-                      `Halo Admin JH Optik ${orderBranch.shortName}, saya sudah membuat kode Pick-Up *${activeOrder.pickupCode}* untuk frame ${activeOrder.frameName} (${activeOrder.variantName}) + Lensa ${activeOrder.lensName} atas nama ${activeOrder.customerName}.`
+                      `Halo Admin Rann Optik ${orderBranch.shortName}, saya sudah membuat kode Pick-Up *${activeOrder.pickupCode}* untuk frame ${activeOrder.frameName} (${activeOrder.variantName}) + Lensa ${activeOrder.lensName} atas nama ${activeOrder.customerName}.`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -541,8 +541,8 @@ export default function CheckoutModal({
                       Pick Up di Gerai (Gratis)
                     </p>
                     <p className="mt-0.5 text-[12px] text-mid-gray">
-                      Dapatkan kode antrian (mis. KR-Black-001) &amp; cek mata
-                      gratis di MIM / JATOS.
+                      Dapatkan kode antrian (mis. KR-Grey-001) &amp; cek mata
+                      gratis di gerai pilihan Anda.
                     </p>
                   </div>
                 </button>
@@ -580,13 +580,13 @@ export default function CheckoutModal({
                   ? "Pilih Gerai Pengambilan"
                   : "Pilih Gerai Asal Pengiriman"}
               </span>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {BRANCHES.map((b) => (
                   <button
                     key={b.id}
                     type="button"
                     onClick={() => setBranchId(b.id)}
-                    className={`rounded-[12px] border px-4 py-3 text-left text-[13px] transition-colors ${
+                    className={`rounded-[12px] border px-3.5 py-2.5 text-left text-[12px] transition-colors ${
                       branchId === b.id
                         ? "border-primary-ink bg-primary-ink text-paper"
                         : "border-hairline bg-paper text-primary-ink hover:border-primary-ink"
@@ -598,7 +598,7 @@ export default function CheckoutModal({
                         branchId === b.id ? "text-cool-wash" : "text-mid-gray"
                       }`}
                     >
-                      {b.hours}
+                      {b.country}
                     </span>
                   </button>
                 ))}

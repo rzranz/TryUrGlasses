@@ -179,8 +179,8 @@ export default function LensSimulator() {
 
             <p className="mt-6 rounded-[12px] bg-canvas p-4 text-[13px] leading-relaxed text-mid-gray">
               Tersedia untuk ukuran minus (Sph 0.00 s/d -6.00) dan silinder
-              (Cyl s/d -2.00) dengan pemeriksaan refraksi gratis di cabang MIM
-              Bandung dan JATOS.
+              (Cyl s/d -2.00) dengan pemeriksaan refraksi gratis di seluruh
+              gerai Rann Optik.
             </p>
           </div>
         </div>

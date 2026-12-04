@@ -127,7 +127,7 @@ export default function VirtualTryOnModal({
   const [variantIdx, setVariantIdx] = useState(0);
   const [lensType, setLensType] = useState<LensTypeId>("bluecromic");
   const [outdoorMode, setOutdoorMode] = useState(false);
-  const [selectedBranch, setSelectedBranch] = useState<"mim" | "jatos">("mim");
+  const [selectedBranch, setSelectedBranch] = useState<string>(BRANCHES[0].id);
 
   // Camera & MediaPipe state
   const [cameraStatus, setCameraStatus] = useState<
@@ -748,7 +748,7 @@ export default function VirtualTryOnModal({
     setSnapshotFlash(true);
     setTimeout(() => setSnapshotFlash(false), 260);
     const link = document.createElement("a");
-    link.download = `jh-optik-tryon-${activeFrame.sku.toLowerCase()}.png`;
+    link.download = `rann-optik-tryon-${activeFrame.sku.toLowerCase()}.png`;
     link.href = canvas.toDataURL("image/png");
     link.click();
   };
@@ -762,7 +762,7 @@ export default function VirtualTryOnModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-primary-ink/65 p-0 sm:p-4 lg:p-6"
       role="dialog"
       aria-modal="true"
-      aria-label="JH Optik Virtual Try-On"
+      aria-label="Rann Optik Virtual Try-On"
     >
       <div className="relative flex h-[100dvh] w-full max-w-[1120px] flex-col overflow-hidden bg-paper sm:h-auto sm:max-h-[94vh] sm:rounded-[20px]">
         {/* Header */}
@@ -770,14 +770,14 @@ export default function VirtualTryOnModal({
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <img
-                src="/logo-jh-optik.png"
-                alt="JH Optik"
+                src="/logo-rann-optik.svg"
+                alt="Rann Optik"
                 width={28}
                 height={28}
                 className="h-7 w-7 object-contain"
               />
               <span className="font-apple-display text-[16px] font-semibold text-primary-ink">
-                Virtual Try-On JH Optik
+                Virtual Try-On Rann Optik
               </span>
             </div>
 
@@ -1127,12 +1127,12 @@ export default function VirtualTryOnModal({
                   Cabang cek mata gratis
                 </span>
                 <div className="grid grid-cols-2 gap-2">
-                  {BRANCHES.map((branch) => (
+                  {BRANCHES.slice(0, 4).map((branch) => (
                     <button
                       key={branch.id}
                       type="button"
                       onClick={() => setSelectedBranch(branch.id)}
-                      className={`min-h-[42px] rounded-full px-3.5 py-2 text-center text-[13px] font-medium transition-colors cursor-pointer ${
+                      className={`min-h-[38px] rounded-full px-3 py-1.5 text-center text-[12px] font-medium transition-colors cursor-pointer ${
                         selectedBranch === branch.id
                           ? "bg-primary-ink text-paper"
                           : "bg-canvas text-primary-ink hover:bg-cool-wash"
