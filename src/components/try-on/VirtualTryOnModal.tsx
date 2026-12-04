@@ -836,6 +836,7 @@ export default function VirtualTryOnModal({
             {mode === "3d" ? (
               <RealPhoto3DShowcase
                 frame={activeFrame}
+                variant={activeVariant}
                 lensType={lensType}
                 heightClass="h-[320px] sm:h-[430px] lg:h-[480px]"
               />

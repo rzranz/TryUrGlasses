@@ -188,6 +188,7 @@ export default function ProductDetailView({ frame }: ProductDetailViewProps) {
               <div className="rounded-[16px] border border-hairline/70 bg-paper">
                 <RealPhoto3DShowcase
                   frame={frame}
+                  variant={activeVariant}
                   lensType={lensType}
                   heightClass="aspect-[4/3] w-full"
                 />
